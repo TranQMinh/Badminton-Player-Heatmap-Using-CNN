@@ -1,0 +1,7 @@
+# Thư viện để train và chạy. KHÔNG thêm YOLO, Mediapipe hay model có sẵn vào đây.
+torch
+opencv-python
+numpy
+pandas
+matplotlib
+notebook

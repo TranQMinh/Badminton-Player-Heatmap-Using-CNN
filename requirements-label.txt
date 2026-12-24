@@ -1,0 +1,6 @@
+# Chỉ để gán nhãn trong tools/. src/, run.py và notebooks/ không được import YOLO.
+# cat_clip.py còn cần ffmpeg cài trên máy.
+ultralytics
+opencv-python
+numpy
+yt-dlp

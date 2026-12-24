@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<!-- Kiểm tra court_points.csv bằng mắt. Biên soạn cho: Trần Quang Minh – Meloncheo -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra court_points.csv</title>
+<style>
+:root{--bg:#13161a;--panel:#1c2026;--btn:#2a3038;--line:#3a424d;--text:#e9ecf0;--muted:#a3adb9;--dot:#ffd166;--edit:#4dd6ea;--wrong:#ff7b7b;--ok:#1f7a45;--bad:#b3322f;--on:#2c62c7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+button,select,.file,input[type=search],input[type=text]{font:inherit;color:inherit;background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:7px 11px}
+button,.file,select{cursor:pointer}
+button:hover,.file:hover{border-color:#6b7685}
+button:disabled{opacity:.45;cursor:default}
+button.on{background:var(--on);border-color:var(--on)}
+button.ok{background:var(--ok);border-color:var(--ok)}
+button.bad{background:var(--bad);border-color:var(--bad)}
+:is(button,select,input,a):focus-visible,.file:focus-within{outline:2px solid #8ab4f8;outline-offset:1px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+kbd{font:11px ui-monospace,monospace;background:#0006;border-radius:3px;padding:1px 5px;margin-left:4px}
+header,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--panel)}
+.gap{flex:1}
+#find{width:190px}
+#pos{color:var(--muted)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 440px}
+body:not(.ready) main{grid-template-columns:1fr}
+body:not(.ready) :is(#bar,#list,#find,#open,header .file){display:none}
+#left{display:flex;flex-direction:column;min-width:0;min-height:0}
+#stage{flex:1;min-height:0;position:relative;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#start h1{font-size:22px;margin:0}
+#start p{max-width:560px;margin:0;color:var(--muted)}
+#start .err{color:var(--wrong)}
+.keys{list-style:none;margin:0;padding:0;text-align:left;line-height:2}
+.keys kbd{font-size:13px;padding:2px 8px;background:var(--btn);border:1px solid var(--line);margin:0 6px 0 0}
+.goi header .file{display:none}
+.big{font-size:16px;padding:11px 20px;background:var(--on);border-color:var(--on)}
+#hint{background:#6b211e;border:1px solid var(--wrong);border-radius:6px;padding:6px 12px}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);border-radius:6px;padding:8px 14px;max-width:80%}
+.bar button{padding:9px 14px}
+#editbar{background:#173039}
+#tip{flex:1;min-width:240px}
+aside{background:var(--panel);border-left:1px solid var(--line);min-height:0;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+#name{font-size:16px;font-weight:600}
+.chip{font-size:12px;font-weight:600;border-radius:4px;padding:2px 8px;margin-left:8px;background:var(--btn)}
+.chip.dung{background:var(--ok)}.chip.sai{background:var(--bad)}
+.sub{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+#why{background:#3a3115;border-left:3px solid var(--dot);padding:6px 10px}
+#detail{display:grid;grid-template-columns:190px 118px minmax(0,1fr);gap:10px}
+#loupe{width:190px;height:190px;border:1px solid var(--line);border-radius:4px;touch-action:none}
+#map{height:190px}
+#map circle{cursor:pointer}
+#map text{font:11px system-ui;fill:var(--muted)}
+#what b{font-size:17px}
+#scroll{flex:0 1 auto;min-height:120px;overflow:auto;scrollbar-width:thin}
+thead th{position:sticky;top:0;background:var(--panel);z-index:1}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);text-align:left;font-size:12px;padding:2px 6px}
+td{padding:0 6px;height:24px;border-top:1px solid #2b323b}
+#rows tr{cursor:pointer;scroll-margin-top:26px}
+#rows tr:hover{background:#262c34}
+#rows tr.sel{background:#2d3b57}
+#rows tr.edit .num,#rows tr.edit .vis{color:var(--edit);font-weight:600}
+#rows tr.wrong .point{color:var(--wrong)}
+.point{font-weight:600}
+td .num{width:84px;padding:0;border:1px solid transparent;background:none;font:inherit;color:inherit;cursor:inherit}
+.editing .num{border-color:var(--line);background:#11151a;cursor:text;padding:0 4px}
+.vis{padding:0 10px;border-color:transparent;background:none}
+.vis:disabled{opacity:1}
+.editing .vis{border-color:var(--line);background:var(--btn)}
+.off{opacity:.5}
+#note{width:100%}
+code{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:20px 24px;width:min(720px,92vw);max-height:88vh}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 6px;font-size:19px}
+dialog h3{margin:18px 0 6px;font-size:15px}
+dialog ul{margin:0;padding-left:20px}
+dialog li{margin:3px 0}
+.pass::marker{content:"✓  "}.fail::marker{content:"✗  "}
+.info::marker{content:"•  "}
+.fail{color:var(--wrong)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+a{color:#9cc0ff}
+textarea{width:100%;height:110px;margin-top:8px;background:#11151a;color:inherit;border:1px solid var(--line);border-radius:6px;font:12px ui-monospace,monospace;padding:8px}
+@media(max-height:860px){#rule{display:none}td{height:22px}#detail{grid-template-columns:140px 100px minmax(0,1fr)}#loupe{width:140px;height:140px}#map{height:140px}aside{gap:6px}}
+@media(max-width:1500px){.bar{gap:6px;padding:8px}.bar button{padding:8px 9px}#bar .gap~button:not(#crops) kbd{display:none}}
+@media(max-width:1150px){main{grid-template-columns:minmax(0,1fr) 390px}#detail{grid-template-columns:150px 100px minmax(0,1fr)}#loupe{width:150px;height:150px}#map{height:150px}}
+</style>
+</head>
+<body>
+<header>
+  <label class="file">Chọn thư mục data<input type="file" webkitdirectory multiple class="dir"></label>
+  <select id="list" aria-label="Danh sách ảnh cần xem" disabled></select>
+  <button id="again" hidden>Lấy 30 ảnh khác</button>
+  <input id="find" type="search" placeholder="Tìm match_156 20535" aria-label="Tìm video hoặc frame" disabled>
+  <span id="pos"></span>
+  <span id="hint" role="status" hidden>Bấm vào chấm bị sai cho nó đỏ lên, xong thì bấm Sau</span>
+  <span class="gap"></span>
+  <button id="open" disabled>Kết quả</button>
+</header>
+<main>
+  <section id="left">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="start">
+        <h1>Kiểm tra court_points.csv</h1>
+        <p id="msg">Chọn thư mục <b>data</b> của project. Trang đọc thẳng file court_points.csv và ảnh trong đó, rồi vẽ từng dòng CSV lên đúng ảnh của nó.</p>
+        <label class="file big">Chọn thư mục data<input type="file" webkitdirectory multiple class="dir"></label>
+        <p>Chấm Đúng khi tâm của cả 20 chấm nằm trong chỗ hai vạch trắng cắt nhau và tên điểm khớp với sơ đồ sân.</p>
+        <p>Trình duyệt sẽ hỏi có muốn Upload các file không, bạn cứ đồng ý. Trang chạy ngay trên máy bạn và không gửi gì lên mạng.</p>
+      </div>
+      <div id="toast" role="status" hidden></div>
+    </div>
+    <div class="bar" id="editbar" hidden>
+      <span id="tip"></span>
+      <button id="undo">Hoàn tác<kbd>Ctrl Z</kbd></button>
+      <button id="reset">Trả ảnh này về gốc</button>
+    </div>
+    <div class="bar" id="bar">
+      <button id="prev">← Trước</button>
+      <button id="yes" class="ok">Đúng<kbd>D</kbd></button>
+      <button id="no" class="bad">Sai<kbd>S</kbd></button>
+      <button id="edit">Sửa<kbd>E</kbd></button>
+      <button id="next">Sau →</button>
+      <span class="gap"></span>
+      <button id="crops" title="Mỗi dòng CSV một ô, dấu cộng đặt đúng tại (u, v)">Phóng to từng điểm<kbd>C</kbd></button>
+      <button id="grid" title="Vẽ sân chuẩn tính từ các điểm trong CSV, lưới phải trùng vạch trắng">Lưới sân<kbd>G</kbd></button>
+      <button id="hide">Ẩn chấm<kbd>A</kbd></button>
+      <button id="fit">Vừa khung<kbd>0</kbd></button>
+    </div>
+  </section>
+  <aside id="side" hidden>
+    <div><span id="name"></span><span id="chip" class="chip"></span><div id="src" class="sub"></div></div>
+    <div id="why" hidden></div>
+    <div id="detail"><canvas id="loupe"></canvas><svg id="map" viewBox="0 0 118 190"></svg><div id="what"></div></div>
+    <code id="raw"></code>
+    <div id="scroll"><table>
+      <thead><tr><th>dòng</th><th>point</th><th>u</th><th>v</th><th>visible</th><th>sai?</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <input id="note" type="text" placeholder="Ghi chú cho ảnh này (không bắt buộc)" aria-label="Ghi chú cho ảnh này">
+    <div class="sub" id="rule">Đúng nghĩa là tâm chấm nằm trong chỗ hai vạch trắng cắt nhau và tên điểm khớp với sơ đồ sân. Lăn chuột để phóng to, kéo để di chuyển ảnh.</div>
+  </aside>
+</main>
+<dialog id="result"><div id="report"></div>
+  <div class="row"><button id="copy" class="on" autofocus>Copy kết quả</button><button id="saveResult">Tải bảng chấm</button><button id="saveCsv">Tải court_points.csv đã sửa</button><span class="gap"></span><button id="close">Đóng</button></div>
+  <textarea id="text" readonly aria-label="Kết quả dạng chữ"></textarea>
+  <div id="auto"></div>
+</dialog>
+<!-- goi -->
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLS = ['video', 'frame', 'point', 'u', 'v', 'visible'];
+const SAMPLE = 30;
+
+/* ---------- sân chuẩn (mét) ---------- */
+const XS = [0, 0.46, 3.05, 5.64, 6.1], YS = [0, 0.76, 4.72, 8.68, 12.64, 13.4];
+const X_TEXT = ['biên đôi bên trái', 'biên đơn bên trái', 'vạch giữa', 'biên đơn bên phải', 'biên đôi bên phải'];
+const Y_TEXT = ['vạch cuối sân phía xa', 'vạch giao cầu dài phía xa', 'vạch giao cầu ngắn phía xa', 'vạch giao cầu ngắn phía gần', 'vạch giao cầu dài phía gần', 'vạch cuối sân phía gần'];
+const LINES = [
+  ...XS.flatMap((x, i) => i === 2 ? [[[x, 0], [x, 4.72]], [[x, 8.68], [x, 13.4]]] : [[[x, 0], [x, 13.4]]]),
+  ...YS.map(y => [[0, y], [6.1, y]])];
+const isName = p => /^x[1-5]y[1-6]$/.test(p);
+const world = p => [XS[p[1] - 1], YS[p[3] - 1]];
+// thứ tự keypoint 01..22 trong file gốc của Roboflow, 11 và 12 là chân lưới
+const ORDER = 'x1y1 x2y1 x3y1 x4y1 x5y1 x1y2 x5y2 x1y3 x3y3 x5y3 - - x1y4 x3y4 x5y4 x1y5 x5y5 x1y6 x2y6 x3y6 x4y6 x5y6'.split(' ');
+
+/* ---------- toán: homography ít nhất 4 điểm, bình phương tối thiểu ---------- */
+function solve(A, b) {
+  const n = b.length;
+  A = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    if (Math.abs(A[p][c]) < 1e-10) return null;
+    [A[c], A[p]] = [A[p], A[c]];
+    for (let r = 0; r < n; r++) if (r !== c) {
+      const k = A[r][c] / A[c][c];
+      for (let j = c; j <= n; j++) A[r][j] -= k * A[c][j];
+    }
+  }
+  return A.map((r, i) => r[n] / r[i]);
+}
+function scale(P) {
+  const m = [0, 1].map(k => P.reduce((a, p) => a + p[k], 0) / P.length);
+  const d = P.reduce((a, p) => a + Math.hypot(p[0] - m[0], p[1] - m[1]), 0) / P.length || 1;
+  return p => [(p[0] - m[0]) * 1.4142 / d, (p[1] - m[1]) * 1.4142 / d, m, d / 1.4142];
+}
+function homography(src, dst) {
+  if (src.length < 4) return null;
+  const a = scale(src), b = scale(dst);
+  const M = Array.from({length: 8}, () => Array(8).fill(0)), R = Array(8).fill(0);
+  src.forEach((p, i) => {
+    const [x, y] = a(p), [X, Y] = b(dst[i]);
+    for (const [r, t] of [[[x, y, 1, 0, 0, 0, -x * X, -y * X], X], [[0, 0, 0, x, y, 1, -x * Y, -y * Y], Y]])
+      for (let j = 0; j < 8; j++) { R[j] += r[j] * t; for (let k = 0; k < 8; k++) M[j][k] += r[j] * r[k]; }
+  });
+  const h = solve(M, R);
+  if (!h) return null;
+  const [, , m, d] = b(dst[0]);
+  return p => {
+    const [x, y] = a(p), w = h[6] * x + h[7] * y + 1;
+    return [(h[0] * x + h[1] * y + h[2]) / w * d + m[0], (h[3] * x + h[4] * y + h[5]) / w * d + m[1]];
+  };
+}
+
+/* ---------- đọc file ---------- */
+const images = new Map();   // tên file -> File, hoặc đường dẫn nếu là gói gửi sẵn
+const found = {};           // csv, map, json
+let csv = null, items = [], checks = [];
+
+function cells(line) {
+  const out = [];
+  let s = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) { if (c !== '"') s += c; else if (line[i + 1] === '"') { s += '"'; i++; } else quoted = false; }
+    else if (c === '"') quoted = true;
+    else if (c === ',') { out.push(s); s = ''; }
+    else s += c;
+  }
+  return [...out, s];
+}
+function readCsv(text) {
+  const lines = text.split('\n'), head = cells(lines[0].replace(/\r$/, '')).map(s => s.trim().toLowerCase()), rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const text = lines[i].replace(/\r$/, '');
+    if (text.trim()) { const c = cells(text); rows.push({line: i + 1, text, ...Object.fromEntries(head.map((h, k) => [h, (c[k] ?? '').trim()]))}); }
+  }
+  return {lines, head, rows};
+}
+const number = s => s === '' ? NaN : +s.replace(',', '.');
+const fmt = n => n.toLocaleString('vi-VN');
+
+async function addFiles(files) {
+  let points = [];
+  for (const f of files) {
+    if (/\.(jpe?g|png)$/i.test(f.name)) images.set(f.name, f);
+    else if (f.name === 'court_images.csv') found.map = f;
+    else if (f.name === '_annotations.coco.json') found.json = f;
+    else if (/^court_points.*\.csv$/i.test(f.name)) points.push(f);
+  }
+  found.csv = points.find(f => f.name === 'court_points.csv') ?? points[0] ?? found.csv;
+  if (!found.csv) return say('Không thấy court_points.csv trong thư mục vừa chọn. Hãy chọn thư mục data của project.');
+  if (!images.size) return say('Đã có court_points.csv nhưng không thấy ảnh nào. Hãy chọn thư mục data, nơi chứa cả CSV và ảnh.');
+  try { await start(); } catch (e) { say('Không đọc được file: ' + e.message); }
+}
+function say(t) { $('start').hidden = false; $('msg').textContent = t; $('msg').className = 'err'; }
+
+async function start() {
+  const text = await found.csv.text();
+  csv = readCsv(text);
+  const missing = COLS.filter(c => !csv.head.includes(c));
+  if (missing.length) return say(`File ${found.csv.name} thiếu cột ${missing.join(', ')}. File phải có đủ 6 cột, ngăn cách bằng dấu phẩy.`);
+
+  const by = new Map();
+  for (const r of csv.rows) {
+    const key = `${r.video}|${+r.frame}`;
+    if (!by.has(key)) by.set(key, {key, video: r.video, frame: +r.frame, rows: [], note: ''});
+    by.get(key).rows.push({line: r.line, text: r.text, point: r.point, u: number(r.u), v: number(r.v), vis: +r.visible});
+  }
+  items = [...by.values()];
+
+  // tìm ảnh của từng dòng: ưu tiên court_images.csv, không có thì suy từ tên file <video>_<frame>
+  const guess = new Map();
+  for (const n of images.keys()) {
+    const m = n.replace(/(_jpg)?\.rf\.\w+(?=\.\w+$)/, '').match(/^(.+)_(\d+)\.\w+$/);
+    if (m) guess.set(`${m[1]}|${+m[2]}`, n);
+  }
+  const map = new Map();
+  if (found.map) for (const r of readCsv(await found.map.text()).rows) map.set(`${r.video}|${+r.frame}`, r);
+  for (const it of items) {
+    const m = map.get(it.key);
+    it.image = m ? m.image.split('/').pop() : guess.get(it.key) ?? '';
+    it.file = images.get(it.image);
+    it.w = m ? +m.width : 0; it.h = m ? +m.height : 0; it.note = m?.note ?? '';
+  }
+  let origin = null;
+  if (found.json) try {
+    const d = JSON.parse(await found.json.text()), name = new Map(d.images.map(i => [i.id, i.file_name]));
+    origin = new Map(d.annotations.map(a => [name.get(a.image_id), a.keypoints]));
+  } catch { /* không có file gốc thì bỏ qua phần so sánh */ }
+
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+  storeKey = 'kiem_tra_csv:' + (window.GOI ? 'goi:' : '') + (hash >>> 0).toString(16);   // xem thử gói gửi đi thì không lẫn vào phần tự chấm
+  state = {seed: Date.now() % 1e9, skip: 0, list: 'mau', pos: {}, verdict: {}, wrong: {}, note: {}, edit: {}};
+  try { Object.assign(state, JSON.parse(localStorage.getItem(storeKey))); } catch { /* chưa có gì để khôi phục */ }
+
+  for (const it of items) { const e = errors(it, r => [r.u, r.v, r.vis]); it.res = e.max; it.med = e.med; it.worst = e.worst; }
+  checks = autoCheck(origin);
+  const usable = items.filter(it => it.file);
+  if (!usable.length) return say('CSV đọc được nhưng không dòng nào khớp tên ảnh trong thư mục. Hãy chọn thư mục data, nơi có cả court_images.csv.');
+  $('start').hidden = true; $('side').hidden = false; document.body.classList.add('ready'); resize();
+  for (const id of ['list', 'find', 'open']) $(id).disabled = false;
+  $('find').value = '';
+  openList();
+}
+
+/* ---------- máy tự kiểm ---------- */
+function errors(it, get) {
+  const R = it.rows.filter(r => isName(r.point) && get(r)[2] === 1 && Number.isFinite(get(r)[0]));
+  const h = homography(R.map(r => world(r.point)), R.map(r => get(r)));
+  if (!h) return {max: 0, med: 0, worst: ''};
+  const e = R.map(r => { const p = h(world(r.point)), q = get(r); return Math.hypot(p[0] - q[0], p[1] - q[1]) * 1080 / (it.h || 1080); });
+  const s = [...e].sort((a, b) => a - b), max = s.at(-1);
+  return {max, med: s[s.length >> 1], worst: R[e.indexOf(max)].point};
+}
+function disordered(it) {
+  const R = it.rows.filter(r => isName(r.point) && r.vis === 1);
+  return R.some(a => R.some(b => (a.point[3] === b.point[3] && a.point[1] < b.point[1] && a.u >= b.u) || (a.point[1] === b.point[1] && a.point[3] < b.point[3] && a.v >= b.v)));
+}
+function autoCheck(origin) {
+  const out = [], add = (ok, text) => out.push({ok, text}), title = it => `${it.video} frame ${it.frame}`;
+  const some = a => a.length ? `: ${a.slice(0, 5).map(title).join(', ')}${a.length > 5 ? '...' : ''}` : '';
+  const all = items.flatMap(it => it.rows);
+  add(true, `Đủ 6 cột ${COLS.join(', ')}. Có ${fmt(all.length)} dòng của ${fmt(items.length)} ảnh.`);
+  const odd = items.filter(it => it.rows.length !== 20);
+  add(!odd.length, odd.length ? `${fmt(odd.length)} ảnh không có đúng 20 điểm${some(odd)}` : 'Ảnh nào cũng có đúng 20 điểm.');
+  const twice = items.filter(it => new Set(it.rows.map(r => r.point)).size !== it.rows.length);
+  add(!twice.length, twice.length ? `${twice.length} ảnh có điểm bị ghi hai lần${some(twice)}` : 'Không điểm nào bị ghi hai lần trong cùng một ảnh.');
+  const names = all.filter(r => !isName(r.point));
+  if (names.length) add(false, `${names.length} dòng có tên điểm lạ, ví dụ dòng ${names[0].line}: ${names[0].point}`);
+  const v1 = all.filter(r => r.vis === 1).length, v0 = all.filter(r => r.vis === 0).length;
+  add(v1 + v0 === all.length, `visible: ${fmt(v1)} dòng bằng 1, ${fmt(v0)} dòng bằng 0, ${fmt(all.length - v1 - v0)} dòng có giá trị khác.`);
+  const blank = all.filter(r => r.vis === 1 && !(Number.isFinite(r.u) && Number.isFinite(r.v)));
+  if (blank.length) add(false, `${blank.length} dòng có visible = 1 nhưng thiếu u hoặc v, ví dụ dòng ${blank[0].line}`);
+  const out1 = items.filter(it => it.w && it.rows.some(r => r.vis === 1 && !(r.u >= 0 && r.v >= 0 && r.u < it.w && r.v < it.h)));
+  add(!out1.length, out1.length ? `${out1.length} ảnh có điểm nằm ngoài khung${some(out1)}` : 'Không điểm nào nằm ngoài khung ảnh.');
+  const flip = items.filter(disordered);
+  add(!flip.length, flip.length ? `${flip.length} ảnh có điểm ngược trái/phải hoặc xa/gần${some(flip)}` : 'Không ảnh nào bị ngược trái/phải hoặc xa/gần.');
+  const top = items.reduce((a, b) => b.res > a.res ? b : a), med = items.map(it => it.med).sort((a, b) => a - b)[items.length >> 1];
+  add(true, `Lệch so với sân chuẩn, tính trên ảnh cao 1080: trung vị ${med.toFixed(1).replace('.', ',')} pixel, xa nhất ${top.res.toFixed(1).replace('.', ',')} pixel (${title(top)}, điểm ${top.worst}). Số này gồm cả độ cong của ống kính.`);
+  if (origin) {
+    let same = 0, changed = 0;
+    const renamed = new Map();
+    for (const it of items) {
+      const k = origin.get(it.image);
+      if (!k) continue;
+      for (const r of it.rows) {
+        const i = ORDER.indexOf(r.point);
+        if (r.u === k[3 * i] && r.v === k[3 * i + 1]) same++;
+        else if (ORDER.some((_, j) => r.u === k[3 * j] && r.v === k[3 * j + 1])) renamed.set(it, (renamed.get(it) ?? 0) + 1);
+        else changed++;
+      }
+    }
+    const n = [...renamed.values()].reduce((a, b) => a + b, 0);
+    add(changed === 0, `So với file gốc của Roboflow: ${fmt(same)} dòng giống hệt, ${fmt(n)} dòng đổi tên điểm${some([...renamed.keys()])}, ${fmt(changed)} dòng khác số.`);
+    const used = new Set(items.map(it => it.image)), spare = [...origin.keys()].filter(n => !used.has(n));
+    add(true, `File gốc có ${fmt(origin.size)} ảnh, CSV dùng ${fmt(origin.size - spare.length)}, bỏ ${spare.length}${spare.length ? ': ' + spare.map(n => n.replace(/_jpg\.rf.*/, '')).join(', ') : ''}.`);
+  }
+  const lost = items.filter(it => !it.file);
+  add(lost.length ? null : true, lost.length ? `Có file của ${fmt(items.length - lost.length)} trong ${fmt(items.length)} ảnh, nên chỉ xem được các ảnh đó.` : 'Ảnh nào trong CSV cũng có file ảnh.');
+  return out;
+}
+
+/* ---------- trạng thái chấm, tự lưu trong trình duyệt ---------- */
+let state = null, storeKey = '';
+const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch { /* trình duyệt chặn lưu */ } };
+const val = r => state.edit[r.line] ?? [r.u, r.v, r.vis];
+const edited = it => it.rows.filter(r => state.edit[r.line]);
+const wrong = it => it.rows.filter(r => state.wrong[r.line]);
+const verdict = it => edited(it).length || wrong(it).length ? 'sai' : state.verdict[it.key];
+const judged = () => items.filter(verdict);
+const marking = () => state.verdict[cur.key] === 'sai' && !editing;   // đã bấm Sai: bấm vào chấm nào thì chấm đó thành sai
+function mark(r, on) { if (on) state.wrong[r.line] = 1; else delete state.wrong[r.line]; save(); render(); }
+
+/* ---------- danh sách ảnh ---------- */
+let list = [], pos = 0, cur = null, sel = null, img = null, loadId = 0;
+function shuffled(a, seed) {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    const j = Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// xáo cả file một lần rồi lấy lần lượt từng 30 ảnh, nên bấm "Lấy 30 ảnh khác" không gặp lại ảnh cũ
+const pool = () => items.filter(it => it.file && (!window.GOI || GOI.random.includes(it.image)));   // gói gửi đi có cả ảnh chọn riêng, nên chỉ bốc trong số ảnh bốc thăm từ cả file
+const sample = () => { const P = shuffled(pool(), state.seed); return Array.from({length: Math.min(SAMPLE, P.length)}, (_, i) => P[(state.skip + i) % P.length]); };
+function build() {
+  const all = items.filter(it => it.file), words = $('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length) return all.filter(it => words.every(w => `${it.video} ${it.frame}`.toLowerCase().includes(w)));
+  if (state.list === 'all') return all;
+  if (state.list === 'rieng') return all.filter(it => it.note);
+  if (state.list === 'lech') {   // mỗi video một ảnh, vì camera đứng yên nên các ảnh cùng video lệch giống nhau
+    const worst = new Map();
+    for (const it of [...all].sort((a, b) => b.res - a.res)) if (!worst.has(it.video)) worst.set(it.video, it);
+    return [...worst.values()].slice(0, SAMPLE);
+  }
+  if (state.list === 'sai') return all.filter(it => verdict(it) === 'sai');
+  return sample();
+}
+function options() {
+  const all = items.filter(it => it.file), n = Math.min(SAMPLE, pool().length);
+  const O = [['mau', `${n} ảnh ngẫu nhiên`], ['rieng', `${all.filter(it => it.note).length} ảnh được xử lý riêng`], ['lech', `${Math.min(SAMPLE, new Set(all.map(it => it.video)).size)} ảnh lệch nhiều nhất`], ['sai', `${all.filter(it => verdict(it) === 'sai').length} ảnh đã chấm Sai`], ['all', `Tất cả ${fmt(all.length)} ảnh`]];
+  $('list').replaceChildren(...O.map(([v, t]) => new Option(t, v, false, v === state.list)));
+}
+function openList() {
+  options();
+  const searching = $('find').value.trim(), next = build();
+  $('again').hidden = state.list !== 'mau' || !!searching;
+  if (!next.length) {
+    toast(searching ? 'Không có ảnh nào khớp.' : 'Danh sách này chưa có ảnh nào.');
+    if (searching) return;
+    state.list = 'mau'; return openList();
+  }
+  list = next;
+  show(searching ? 0 : state.pos[state.list] ?? 0);
+}
+function show(i) {
+  pos = Math.max(0, Math.min(list.length - 1, i));
+  if (!$('find').value.trim()) state.pos[state.list] = pos;
+  save();
+  const keep = sel?.point;
+  cur = list[pos];
+  sel = cur.rows.find(r => r.point === keep) ?? cur.rows[0];
+  undo = []; img = null;
+  buildTable(); render();
+  const id = ++loadId, url = typeof cur.file === 'string' ? cur.file : URL.createObjectURL(cur.file), im = new Image();
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    if (id !== loadId) return;
+    if (cur.w && (cur.w !== im.width || cur.h !== im.height)) toast(`Ảnh thật là ${im.width}×${im.height}, khác court_images.csv (${cur.w}×${cur.h}).`);
+    cur.w = im.width; cur.h = im.height; img = im;
+    fit(); render();
+  };
+  im.onerror = () => { if (id !== loadId) return; g.clearRect(0, 0, size.width, size.height); toast('Không mở được ảnh ' + cur.image); };
+  im.src = url;
+}
+function step(d) {
+  if (!cur) return;
+  if (pos + d >= list.length) return $('find').value.trim() ? toast('Hết kết quả tìm. Xóa ô tìm để quay lại danh sách.') : report();
+  if (pos + d >= 0) show(pos + d);
+}
+
+/* ---------- bảng 20 dòng ---------- */
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const text3 = x => Number.isFinite(x) ? String(+x.toFixed(3)) : '';
+let rowEls = new Map();
+function buildTable() {
+  rowEls = new Map();
+  $('rows').replaceChildren(...cur.rows.map(r => {
+    const box = k => {
+      const e = el('input', {className: 'num', type: 'text', inputMode: 'decimal', ariaLabel: `${'uv'[k]} của ${r.point}`});
+      e.onchange = () => {
+        const x = number(e.value.trim()), p = [...val(r)], max = [cur.w, cur.h][k] || Infinity;
+        if (!(x >= 0 && x < max)) { toast(`${'uv'[k]} phải là số từ 0 tới dưới ${max}.`); return render(); }
+        p[k] = x; p[2] = 1; change(r, p);
+      };
+      return e;
+    };
+    const u = box(0), v = box(1);
+    const vis = el('button', {className: 'vis', title: 'Bấm để đổi 1 thành 0 hoặc ngược lại', onclick: () => toggle(r)});
+    const bad = el('input', {type: 'checkbox', ariaLabel: `Điểm ${r.point} sai`, onchange: e => mark(r, e.target.checked)});
+    const tr = el('tr', {onclick: () => pick(r)}, el('td', {className: 'sub'}, String(r.line)), el('td', {className: 'point'}, r.point), el('td', {}, u), el('td', {}, v), el('td', {}, vis), el('td', {}, bad));
+    tr.addEventListener('focusin', () => pick(r));
+    rowEls.set(r, {tr, u, v, vis, bad});
+    return tr;
+  }));
+  $('note').value = state.note[cur.key] ?? '';
+}
+function pick(r) {
+  if (sel === r) return;
+  sel = r;
+  if (img && !crops && val(r)[2]) {
+    const [x, y] = toScreen(val(r)), {width: W, height: H} = size;
+    if (x < 0 || y < 0 || x > W || y > H) { view.x += W / 2 - x; view.y += H / 2 - y; }
+  }
+  render();
+  rowEls.get(r).tr.scrollIntoView({block: 'nearest'});
+}
+
+/* ---------- sửa ---------- */
+let editing = false, undo = [];
+function change(r, p, record = true) {
+  if (record) undo.push([r, state.edit[r.line]]);
+  p = [+(+p[0]).toFixed(3), +(+p[1]).toFixed(3), p[2]];
+  const same = p[2] === r.vis && (r.vis === 0 || (p[0] === r.u && p[1] === r.v));
+  if (same) delete state.edit[r.line]; else state.edit[r.line] = p;
+  save(); render();
+}
+function toggle(r) {
+  let [u, v, vis] = val(r);
+  if (!vis && !Number.isFinite(u)) {   // chưa có tọa độ: đoán từ các điểm còn lại
+    const R = cur.rows.filter(q => isName(q.point) && val(q)[2]);
+    const h = isName(r.point) && homography(R.map(q => world(q.point)), R.map(val));
+    [u, v] = h ? h(world(r.point)) : [cur.w / 2, cur.h / 2];
+  }
+  change(r, [u, v, vis ? 0 : 1]);
+}
+function undoOne() {
+  const last = undo.pop();
+  if (!last) return toast('Không còn gì để hoàn tác ở ảnh này.');
+  const [r, before] = last;
+  if (before) state.edit[r.line] = before; else delete state.edit[r.line];
+  sel = r; save(); render();
+}
+function resetImage() {
+  for (const r of cur.rows) { delete state.edit[r.line]; delete state.wrong[r.line]; }
+  delete state.verdict[cur.key];
+  undo = []; save(); render(); toast('Đã trả 20 dòng của ảnh này về đúng như trong CSV.');
+}
+function setEditing(on) { editing = on; document.body.classList.toggle('editing', on); $('editbar').hidden = !on; resize(); }
+function judge(v) {
+  if (!cur || !img) return;
+  if (v === 'dung' && (edited(cur).length || wrong(cur).length)) { toast('Ảnh vừa rồi có điểm sai hoặc đã sửa nên vẫn tính là Sai.'); return step(1); }
+  state.verdict[cur.key] = v;
+  save(); render();
+  if (v === 'dung') step(1);
+}
+
+/* ---------- vẽ ---------- */
+const cv = $('cv'), g = cv.getContext('2d'), lp = $('loupe'), lg = lp.getContext('2d');
+let size = {width: 1, height: 1}, view = {s: 1, x: 0, y: 0}, fitted = true, crops = false, grid = false, dots = true, cropZoom = 3.5, hover = null;
+const LOUPE_ZOOM = 6;
+const toScreen = p => [p[0] * view.s + view.x, p[1] * view.s + view.y];
+const color = r => state.wrong[r.line] ? '#ff7b7b' : state.edit[r.line] ? '#4dd6ea' : '#ffd166';
+function prepare(c, ctx) {
+  const b = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+  c.width = Math.round(b.width * d); c.height = Math.round(b.height * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  return b;
+}
+function resize() { const old = size; size = prepare(cv, g); prepare(lp, lg); if (fitted) fit(); else if (img) { view.x += (size.width - old.width) / 2; view.y += (size.height - old.height) / 2; } render(); }
+function fit() {
+  fitted = true;
+  if (!img) return;
+  const s = Math.min(size.width / img.width, size.height / img.height);
+  view = {s, x: (size.width - img.width * s) / 2, y: (size.height - img.height * s) / 2};
+}
+// dấu cộng hở giữa để không che giao điểm
+function cross(ctx, X, Y, c) {
+  X = Math.floor(X) + 0.5; Y = Math.floor(Y) + 0.5;   // vẽ đúng tâm pixel màn hình cho nét
+  for (const [stroke, t] of [['#000', 3], [c, 1]]) {
+    ctx.strokeStyle = stroke; ctx.lineWidth = t; ctx.beginPath();
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(X + 5 * a, Y + 5 * b); ctx.lineTo(X + 26 * a, Y + 26 * b); }
+    ctx.stroke();
+  }
+  ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X, Y, 1.6, 0, 7); ctx.fill();
+}
+// một ô ảnh phóng to quanh điểm của dòng r, tâm ô đúng bằng (u, v) trong CSV
+function crop(ctx, r, x, y, w, h, zoom) {
+  const [u, v, vis] = val(r), z = zoom * 1080 / img.height;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h);
+  if (vis) {
+    ctx.drawImage(img, x + w / 2 - u * z, y + h / 2 - v * z, img.width * z, img.height * z);
+    if (dots) cross(ctx, x + w / 2, y + h / 2, color(r));
+  }
+  ctx.restore();
+}
+function cellOf(p) { const w = size.width / 5, h = size.height / 6; return [(p[1] - 1) * w + 3, (p[3] - 1) * h + 3, w - 6, h - 6]; }
+function label(t, x, y, c, right) {
+  g.font = 'bold 12px system-ui,sans-serif'; g.textAlign = right ? 'right' : 'left';
+  g.lineWidth = 3; g.strokeStyle = '#000'; g.fillStyle = c; g.strokeText(t, x, y); g.fillText(t, x, y);
+}
+function drawStage() {
+  if (!img) return;   // ảnh mới đang tải: giữ hình cũ cho khỏi nháy
+  g.clearRect(0, 0, size.width, size.height);
+  if (crops) {
+    for (let i = 1; i <= 5; i++) for (let j = 1; j <= 6; j++) {
+      const p = `x${i}y${j}`, [x, y, w, h] = cellOf(p), r = cur.rows.find(r => r.point === p);
+      if (!r) { g.strokeStyle = '#2b323b'; g.lineWidth = 1; g.strokeRect(x, y, w, h); g.font = '12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#7d8794'; g.fillText(window.GOI ? 'không có chấm ở đây' : `${p}: không có trong CSV`, x + w / 2, y + h / 2 + 4); continue; }
+      crop(g, r, x, y, w, h, cropZoom);
+      const [u, v, vis] = val(r);
+      label(p, x + 6, y + 15, color(r)); label(vis ? `${text3(u)}, ${text3(v)}` : 'visible = 0', x + 6, y + h - 7, '#fff');
+      const bad = state.wrong[r.line];
+      g.strokeStyle = bad ? '#ff5252' : r === sel ? '#fff' : '#2b323b'; g.lineWidth = bad ? 4 : r === sel ? 2 : 1; g.strokeRect(x, y, w, h);
+    }
+    return;
+  }
+  g.drawImage(img, view.x, view.y, img.width * view.s, img.height * view.s);
+  const R = cur.rows.filter(r => val(r)[2]);
+  if (grid) {
+    const Q = R.filter(r => isName(r.point)), h = homography(Q.map(r => world(r.point)), Q.map(val));
+    if (h) for (const [a, b] of LINES) { g.strokeStyle = '#ff4fd8'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(...toScreen(h(a))); g.lineTo(...toScreen(h(b))); g.stroke(); }
+  }
+  if (dots) for (const r of R) {
+    const [x, y] = toScreen(val(r)), left = '14'.includes(r.point[1]), below = '26'.includes(r.point[3]);
+    if (view.s * img.height / 1080 > 2) cross(g, x, y, color(r));
+    else { g.lineWidth = 1.5; g.strokeStyle = '#000'; g.fillStyle = color(r); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); g.stroke(); }
+    label(r.point, x + (left ? -8 : 8), y + (below ? 16 : -7), color(r), left);
+  }
+  for (const [r, c] of [[hover, '#cfd6de'], [sel, '#fff'], ...wrong(cur).map(r => [r, '#ff5252'])]) if (r && cur.rows.includes(r) && val(r)[2]) {
+    const [x, y] = toScreen(val(r));
+    g.strokeStyle = '#000'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke();
+    g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 11, 0, 7); g.stroke();
+  }
+}
+function drawMap() {
+  const X = x => 14 + x * 14.8, Y = y => 17 + y * 11.6, has = new Map(cur.rows.map(r => [r.point, r]));
+  let s = '';
+  for (const [a, b] of LINES) s += `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="#7f8a97"/>`;
+  s += `<line x1="8" x2="110" y1="${Y(6.7)}" y2="${Y(6.7)}" stroke="#7f8a97" stroke-dasharray="3 3"/><text x="59" y="10" text-anchor="middle">phía xa</text><text x="59" y="187" text-anchor="middle">phía gần</text>`;
+  for (const p of has.keys()) if (isName(p)) {
+    const [x, y] = world(p), on = has.get(p) === sel;
+    s += `<circle data-p="${p}" cx="${X(x)}" cy="${Y(y)}" r="${on ? 6 : 3}" fill="${on ? '#fff' : '#ffd166'}"/>`;
+  }
+  $('map').innerHTML = s;
+}
+function render() {
+  if (!cur) return;
+  const v = verdict(cur), n = edited(cur).length;
+  $('name').textContent = `${cur.video}, frame ${cur.frame}`;
+  $('chip').textContent = v === 'dung' ? 'Đúng' : v === 'sai' ? (n ? `Sai, đã sửa ${n} điểm` : 'Sai') : 'Chưa chấm';
+  $('chip').className = 'chip ' + (v ?? '');
+  $('src').textContent = `${cur.image}${cur.w ? ` (${cur.w}×${cur.h})` : ''}`;
+  $('why').hidden = !cur.note; $('why').textContent = 'Ảnh này được xử lý riêng: ' + cur.note;
+  $('pos').textContent = `Ảnh ${pos + 1}/${list.length}, đã chấm ${list.filter(verdict).length}`;
+  $('open').textContent = `Kết quả (${judged().length})`;
+  for (const [r, e] of rowEls) {
+    const [a, b, vis] = val(r);
+    e.tr.className = [r === sel && 'sel', state.edit[r.line] && 'edit', state.wrong[r.line] && 'wrong', !vis && 'off'].filter(Boolean).join(' ');
+    if (document.activeElement !== e.u || !editing) e.u.value = vis ? text3(a) : '';
+    if (document.activeElement !== e.v || !editing) e.v.value = vis ? text3(b) : '';
+    e.u.readOnly = e.v.readOnly = !editing; e.vis.disabled = !editing;
+    e.vis.textContent = vis; e.bad.checked = !!state.wrong[r.line];
+  }
+  const [u, w, vis] = val(sel);
+  const line = state.edit[sel.line] ? [cur.video, cur.frame, sel.point, vis ? text3(u) : '', vis ? text3(w) : '', vis].join(',') : sel.text;
+  $('raw').textContent = `Dòng ${sel.line}: ${line}`;
+  const what = [el('b', {}, sel.point)];
+  if (isName(sel.point)) what.push(el('div', {}, `${X_TEXT[sel.point[1] - 1]}, cắt ${Y_TEXT[sel.point[3] - 1]}`), el('div', {className: 'sub'}, `Trên sân thật: x = ${String(world(sel.point)[0]).replace('.', ',')} m, y = ${String(world(sel.point)[1]).replace('.', ',')} m`));
+  $('what').replaceChildren(...what);
+  for (const [id, on] of [['edit', editing], ['crops', crops], ['grid', grid], ['hide', !dots]]) $(id).classList.toggle('on', on);
+  $('tip').textContent = `Đang sửa: kéo ${crops ? 'ảnh trong ô cho giao điểm vào giữa dấu cộng' : 'chấm vào đúng giao điểm'}, bấm phím mũi tên để nhích 0,5 pixel, hoặc gõ số vào bảng.`;
+  $('hint').hidden = !marking();
+  $('grid').disabled = crops; $('fit').disabled = crops;
+  drawMap(); drawStage();
+  const L = lp.getBoundingClientRect();
+  lg.clearRect(0, 0, L.width, L.height);
+  if (img) crop(lg, sel, 0, 0, L.width, L.height, LOUPE_ZOOM);
+}
+let timer = 0;
+function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 4500); }
+
+/* ---------- chuột ---------- */
+let press = null;
+const at = e => [e.offsetX, e.offsetY];
+function hit(p) {
+  if (crops) return cur.rows.find(r => { if (!isName(r.point)) return false; const [x, y, w, h] = cellOf(r.point); return p[0] >= x && p[1] >= y && p[0] < x + w && p[1] < y + h; });
+  const d = r => { const q = toScreen(val(r)); return Math.hypot(q[0] - p[0], q[1] - p[1]) - (r === sel ? 4 : 0); };
+  const near = cur.rows.filter(r => val(r)[2] && d(r) < 12).sort((a, b) => d(a) - d(b));
+  return near[0];
+}
+const clamp = (x, max) => Math.max(0, Math.min(max - 0.001, x));
+// kéo trong ô phóng to: ảnh trượt dưới dấu cộng nên tọa độ đi ngược chiều chuột
+const slide = (r, p0, dx, dy, zoom) => { const z = zoom * 1080 / img.height; change(r, [clamp(p0[0] - dx / z, img.width), clamp(p0[1] - dy / z, img.height), 1], false); };
+cv.onpointerdown = e => {
+  if (!img || e.button) return;
+  const r = hit(at(e));
+  if (r) pick(r);
+  press = {p: at(e), x: view.x, y: view.y, r, from: r && val(r), moved: false};
+  cv.setPointerCapture(e.pointerId);
+};
+cv.onpointermove = e => {
+  if (!img) return;
+  const p = at(e);
+  if (!press) { const h = hit(p) ?? null; if (h !== hover) { hover = h; cv.style.cursor = h ? (editing ? 'move' : 'pointer') : crops ? 'default' : 'grab'; drawStage(); } return; }
+  const dx = p[0] - press.p[0], dy = p[1] - press.p[1];
+  const drag = editing && press.r && press.from[2];
+  if (!press.moved) {
+    if (Math.hypot(dx, dy) < 4) return;
+    press.moved = true;
+    if (drag) undo.push([press.r, state.edit[press.r.line]]);
+  }
+  if (drag && crops) slide(press.r, press.from, dx, dy, cropZoom);
+  else if (drag) change(press.r, [clamp(press.from[0] + dx / view.s, img.width), clamp(press.from[1] + dy / view.s, img.height), 1], false);
+  else if (!crops) { fitted = false; view.x = press.x + dx; view.y = press.y + dy; drawStage(); }
+};
+cv.onpointerup = () => { const {r, moved} = press ?? {}; press = null; if (r && !moved && marking()) mark(r, !state.wrong[r.line]); };
+cv.onpointercancel = () => press = null;
+cv.onpointerleave = () => { if (hover && !press) { hover = null; drawStage(); } };
+cv.ondblclick = () => { fit(); render(); };
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (!img) return;
+  const k = Math.exp(-e.deltaY * 0.0015);
+  if (crops) { cropZoom = Math.max(1, Math.min(14, cropZoom * k)); return drawStage(); }
+  const s = Math.max(0.1, Math.min(24, view.s * k)), r = s / view.s, [x, y] = at(e);
+  fitted = false;
+  view = {s, x: x - (x - view.x) * r, y: y - (y - view.y) * r};
+  drawStage();
+}, {passive: false});
+let lens = null;
+lp.onpointerdown = e => { if (editing && img && val(sel)[2]) { lens = {x: e.clientX, y: e.clientY, from: val(sel), moved: false}; lp.setPointerCapture(e.pointerId); } };
+lp.onpointermove = e => {
+  if (!lens) return;
+  if (!lens.moved) { lens.moved = true; undo.push([sel, state.edit[sel.line]]); }
+  slide(sel, lens.from, e.clientX - lens.x, e.clientY - lens.y, LOUPE_ZOOM);
+};
+lp.onpointerup = lp.onpointercancel = () => lens = null;
+$('map').onclick = e => { const r = cur.rows.find(r => r.point === e.target.dataset.p); if (r) pick(r); };
+
+/* ---------- kết quả ---------- */
+function summary() {
+  const J = judged(), bad = J.filter(it => verdict(it) === 'sai'), E = items.flatMap(edited);
+  const lines = [`Kiểm tra ${found.csv.name}: ${fmt(csv.rows.length)} dòng, ${fmt(items.length)} ảnh.`, `Đã chấm ${J.length} ảnh: ${J.length - bad.length} đúng, ${bad.length} sai. Đã sửa ${E.length} dòng.`];
+  for (const it of bad) {
+    const p = [];
+    for (const r of wrong(it)) if (!state.edit[r.line]) p.push(`${r.point} sai`);
+    for (const r of edited(it)) { const [u, v, vis] = state.edit[r.line]; p.push(`${r.point} sửa từ (${text3(r.u)}, ${text3(r.v)}) thành ${vis ? `(${text3(u)}, ${text3(v)})` : 'visible = 0'}`); }
+    lines.push(`- ${it.video} frame ${it.frame}: ${p.join('; ') || 'sai, không ghi điểm nào'}${state.note[it.key] ? `. Ghi chú: ${state.note[it.key]}` : ''}`);
+  }
+  for (const it of J) if (verdict(it) === 'dung' && state.note[it.key]) lines.push(`- ${it.video} frame ${it.frame}: đúng. Ghi chú: ${state.note[it.key]}`);
+  return lines.join('\n');
+}
+function report() {
+  const J = judged(), bad = J.filter(it => verdict(it) === 'sai'), S = sample().filter(verdict), n = items.flatMap(edited).length;
+  const kids = [el('h2', {}, J.length ? `Đã chấm ${J.length} ảnh: ${J.length - bad.length} đúng, ${bad.length} sai` : 'Chưa chấm ảnh nào')];
+  if (J.length) kids.push(el('div', {}, 'Bấm Copy kết quả rồi dán vào tin nhắn để gửi lại.'));
+  if (S.length >= 10 && S.every(it => verdict(it) === 'dung')) kids.push(el('div', {}, `${S.length} ảnh ngẫu nhiên đều đúng, nên tỉ lệ ảnh sai trong cả file nhiều khả năng dưới ${(300 / S.length).toFixed(0)}% (quy tắc 3/n, độ tin cậy 95%). Muốn chắc hơn thì chấm thêm ảnh.`));
+  if (bad.length) kids.push(el('h3', {}, 'Ảnh sai'), el('ul', {}, ...bad.map(it => el('li', {}, el('a', {href: '#', onclick: e => { e.preventDefault(); $('result').close(); $('find').value = ''; state.list = 'sai'; state.pos.sai = items.filter(x => x.file && verdict(x) === 'sai').indexOf(it); openList(); }}, `${it.video} frame ${it.frame}`), `: ${[...new Set([...wrong(it), ...edited(it)].map(r => r.point))].join(', ') || 'chưa ghi điểm nào'}`))));
+  if (n) kids.push(el('p', {}, `Bạn đã sửa ${n} dòng. ${window.GOI ? 'Số mới đã nằm trong phần chữ bên dưới, không cần gửi thêm file.' : 'Tải file đã sửa về, đổi tên thành court_points_<tên bạn>.csv, để vào data/dang_lam/, rồi gộp bằng tools/gop_nhan.py. Không chép đè court_points.csv.'}`));
+  $('report').replaceChildren(...kids);
+  $('auto').replaceChildren(el('h3', {}, 'Máy kiểm tra cả file'), el('ul', {}, ...checks.map(c => el('li', {className: c.ok === null ? 'info' : c.ok ? 'pass' : 'fail'}, c.text))),
+    el('p', {className: 'sub'}, 'Phần máy kiểm tra cũng là code Claude viết, nên chỉ để tham khảo. Kết luận đúng hay sai là do bạn chấm trên ảnh.'));
+  $('saveCsv').disabled = !n; $('saveCsv').textContent = n ? `Tải court_points.csv đã sửa (${n} dòng)` : 'Chưa sửa dòng nào';
+  $('text').value = summary();
+  if (!$('result').open) $('result').showModal();
+}
+function fixedCsv() {
+  const lines = [...csv.lines], at = c => csv.head.indexOf(c);
+  for (const [line, [u, v, vis]] of Object.entries(state.edit)) {
+    const old = lines[line - 1], c = cells(old.replace(/\r$/, ''));
+    c[at('u')] = vis ? text3(u) : ''; c[at('v')] = vis ? text3(v) : ''; c[at('visible')] = vis;
+    lines[line - 1] = c.join(',') + (old.endsWith('\r') ? '\r' : '');
+  }
+  return lines.join('\n');
+}
+function download(name, text) {
+  const a = el('a', {href: URL.createObjectURL(new Blob([text], {type: 'text/csv'})), download: name});
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const quote = s => /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+
+/* ---------- nút và phím tắt ---------- */
+document.querySelectorAll('.dir').forEach(d => d.onchange = () => { const f = [...d.files]; d.value = ''; d.blur(); if (f.length) addFiles(f); });
+$('list').onchange = e => { state.list = e.target.value; $('find').value = ''; e.target.blur(); openList(); };
+$('again').onclick = () => { state.skip += SAMPLE; state.pos.mau = 0; openList(); };
+$('find').onchange = () => openList();
+$('find').onsearch = () => openList();
+$('note').oninput = e => { if (e.target.value.trim()) state.note[cur.key] = e.target.value.trim(); else delete state.note[cur.key]; save(); };
+const act = {
+  prev: () => step(-1), next: () => step(1), yes: () => judge('dung'), no: () => judge('sai'),
+  edit: () => setEditing(!editing), undo: undoOne, reset: resetImage,
+  crops: () => { crops = !crops; hover = null; render(); }, grid: () => { grid = !grid; render(); }, hide: () => { dots = !dots; render(); }, fit: () => { fit(); render(); },
+};
+for (const [id, f] of Object.entries(act)) $(id).onclick = e => { e.currentTarget.blur(); if (cur) f(); };
+$('open').onclick = report; $('close').onclick = () => $('result').close();
+$('result').onclose = () => { options(); render(); };
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('text').value); } catch { $('text').select(); document.execCommand('copy'); }
+  $('copy').textContent = 'Đã copy, giờ dán vào tin nhắn'; setTimeout(() => $('copy').textContent = 'Copy kết quả', 3000);
+};
+$('saveCsv').onclick = () => download('court_points.csv', fixedCsv());
+$('saveResult').onclick = () => download('ket_qua_kiem_tra.csv', '\ufeff' + ['video,frame,ket_qua,diem_sai,diem_da_sua,ghi_chu', ...judged().map(it => [it.video, it.frame, verdict(it), wrong(it).map(r => r.point).join(' '), edited(it).map(r => r.point).join(' '), quote(state.note[it.key] ?? '')].join(','))].join('\n') + '\n');
+// Unikey kiểu Telex đổi phím bấm: d d thành đ, bấm d lần ba thì gửi liền hai chữ d
+const TELEX = {đ: 'd', ê: 'e', â: 'a', á: 's', é: 's', ấ: 's', ế: 's'};
+let lastKey = {};
+addEventListener('keydown', e => {
+  if (!cur || $('result').open || e.altKey) return;
+  const typing = e.target.matches('input:not([type=checkbox], [readonly]), textarea, select');
+  if (typing) { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }
+  if ((e.ctrlKey || e.metaKey)) { if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoOne(); } return; }
+  const arrow = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[e.key];
+  if (arrow) {
+    e.preventDefault();
+    if (editing) { const [u, v, vis] = val(sel); if (vis) change(sel, [clamp(u + arrow[0] / 2, cur.w), clamp(v + arrow[1] / 2, cur.h), 1]); }
+    else if (arrow[0]) step(arrow[0]);
+    else { const i = cur.rows.indexOf(sel) + arrow[1]; if (cur.rows[i]) pick(cur.rows[i]); }
+    return;
+  }
+  const k = e.key.toLowerCase(), id = {d: 'yes', s: 'no', e: 'edit', c: 'crops', g: 'grid', a: 'hide', 0: 'fit'}[TELEX[k] ?? k];
+  if (!id || $(id).disabled || (id === lastKey.id && e.timeStamp - lastKey.time < 40)) return;
+  lastKey = {id, time: e.timeStamp};
+  act[id]();
+});
+new ResizeObserver(resize).observe($('stage'));   // cửa sổ đổi cỡ hoặc thanh nút xuống dòng thì vẽ lại cho khỏi méo
+resize();
+
+/* ---------- gói gửi cho người khác: data/goi.js chứa sẵn CSV và danh sách ảnh nên khỏi chọn thư mục ---------- */
+if ('GOI' in window) document.body.classList.add('goi');
+if (window.GOI === null) $('start').replaceChildren(   // trang của gói nhưng không đọc được data/goi.js
+  el('h1', {}, 'Chưa giải nén file zip'),
+  el('p', {}, 'Trang này đang mở khi còn nằm trong file zip, nên không thấy ảnh. Đóng trang lại, bấm chuột phải vào file zip, chọn Extract All (Giải nén tất cả), rồi mở lại trang trong thư mục vừa giải nén.'),
+  el('p', {}, 'Nếu đã giải nén rồi thì kiểm tra thư mục data có nằm ngay cạnh file này không.'));
+if (window.GOI) {
+  for (const n of GOI.files) images.set(n, GOI.dir + n);
+  const file = (name, text) => ({name, text: async () => text});
+  found.csv = file('court_points.csv', GOI.points); found.map = file('court_images.csv', GOI.images); found.json = file('_annotations.coco.json', GOI.json);
+  const key = (k, t) => el('li', {}, el('kbd', {}, k), ' ' + t);
+  $('start').replaceChildren(
+    el('h1', {}, 'Kiểm tra điểm sân cầu lông'),
+    el('p', {}, 'Bạn sẽ xem 30 ảnh. Mỗi ảnh có 20 chấm, chấm nào cũng phải nằm đúng chỗ hai vạch trắng của sân cắt nhau.'),
+    el('ul', {className: 'keys'}, key('C', 'phóng to 20 chấm, bấm lần nữa để về ảnh lớn'), key('D', 'Đúng, tự sang ảnh sau'), key('S', 'Sai, rồi bấm vào chấm bị sai'), key('← →', 'ảnh trước, ảnh sau')),
+    el('button', {className: 'big', onclick: () => start().catch(e => toast('Không mở được dữ liệu: ' + e.message))}, 'Bắt đầu'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Kiểm tra điểm chân</title>
+<!-- Biên soạn cho: Trần Quang Minh – Meloncheo. Mở bằng Chrome hoặc Edge, chọn thư mục data. -->
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#16191d;color:#e8eaed;height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#22262c;flex-wrap:wrap}
+button,select,.file{background:#343a42;color:inherit;border:1px solid #4a515b;border-radius:6px;padding:7px 11px;font:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,.file:focus-within{outline:2px solid #8ab4f8}.file input{position:absolute;opacity:0;width:1px}
+#ok{background:#1e7d46;border-color:#1e7d46}main{flex:1;display:flex;min-height:0}#stage{flex:1;position:relative;min-width:0}
+canvas{display:block}#cv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+aside{width:320px;padding:12px;background:#1c2025;overflow:auto;line-height:1.5}aside canvas{width:296px;height:200px;border:2px solid #4a515b;border-radius:6px;margin-bottom:4px;cursor:pointer}
+aside canvas.on{border-color:#fff}.near{color:#ffd166}.far{color:#4dd0e1}kbd{background:#343a42;border-radius:4px;padding:1px 6px}
+#why{min-height:24px;color:#ff9e80;font-weight:600}#pos{margin-left:auto}#msg{padding:8px 12px;background:#5b3a1a}#msg:empty{display:none}
+</style></head><body>
+<header><label class="file">Chọn thư mục data<input id="dir" type="file" webkitdirectory multiple></label>
+<select id="list"><option value="check">Ảnh cần xem trước</option><option value="random">100 ảnh ngẫu nhiên</option><option value="none">Ảnh chưa có nhãn (gồm cả đánh đôi)</option><option value="all">Tất cả ảnh</option><option value="old">Ảnh đã chấm kiểu cũ</option></select>
+<button id="prev">← Lùi</button><button id="ok">Đúng, ảnh kế (Space)</button><button id="exp">Tải labels.csv</button><label class="file" title="File 8 cột, mỗi người một điểm giữa">Nạp file kiểu cũ<input id="old" type="file" accept=".csv"></label><span id="pos"></span></header>
+<div id="msg">Bấm "Chọn thư mục data". Ảnh chỉ mở trên máy bạn, không tải lên đâu cả.</div>
+<main><div id="stage"><canvas id="cv"></canvas></div><aside><div id="why"></div>
+<div class="near" id="tnear"></div><canvas id="znear"></canvas><div class="far" id="tfar"></div><canvas id="zfar"></canvas>
+<p><kbd>Space</kbd> cả bốn điểm đúng, sang ảnh kế<br><kbd>1</kbd> chọn người gần, <kbd>2</kbd> người xa<br><kbd>Click</kbd> dời bàn chân gần chỗ click nhất. Người chưa đủ hai điểm thì thêm điểm, chân nào trước cũng được<br><kbd>X</kbd> xóa hai điểm của người đang chọn để chấm lại<br><kbd>B</kbd> đang bay: cả hai chân rời sàn<br><kbd>H</kbd> một bàn chân bị che: rê chuột tới điểm đó rồi bấm. Bấm lần nữa nếu cả hai bị che<br><kbd>Z</kbd> trả ảnh này về như file gốc<br><kbd>D</kbd> bỏ ảnh này khỏi labels.csv<br><kbd>←</kbd> <kbd>→</kbd> lùi, tới<br><kbd>Lăn chuột</kbd> phóng to, giữ và kéo để di chuyển</p>
+<p>Mỗi bàn chân một điểm, ở chỗ đế giày chạm sân. Số 1 là chân bên trái trên ảnh, số 2 là chân bên phải, trang tự xếp. Dòng nào bạn sửa thì cột source đổi thành manual.</p></aside></main>
+<script>
+const $=i=>document.getElementById(i),SIDES=['near','far'],VN={near:'Gần',far:'Xa'},COL={near:'#ffd166',far:'#4dd0e1'};
+const HEAD=['video','frame','side','u1','v1','visible1','u2','v2','visible2','airborne','source'],STORE='kiem_tra_chan_v2';
+// Một người: {f: các bàn chân thấy được [[u,v],...] xếp từ trái sang phải, hid: chân còn lại bị che, airborne, source}
+let images=[],files=new Map(),orig={},edits={},seen={},why={},old={},mouse=[0,0],queue=[],at=0,sel='near',img=null,view={s:1,x:0,y:0},loadId=0,base='';
+const say=t=>$('msg').textContent=t,cur=()=>queue[at],key=r=>r.video+'|'+ +r.frame;
+function readCsv(text){const rows=[];let row=[],s='',q=false;text=text.replace(/^\ufeff/,'');for(let i=0;i<=text.length;i++){const c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){s+='"';i++}else q=false}else if(c===undefined)q=false;else s+=c}else if(c=='"')q=true;else if(c==','||c=='\n'||c===undefined){row.push(s.replace(/\r$/,''));s='';if(c!=','){if(row.some(Boolean))rows.push(row);row=[]}}else s+=c}
+const h=rows.shift()||[];return rows.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))}
+const label=k=>k in edits?edits[k]:orig[k];
+const full=p=>!!p&&(p.f.length==2||p.hid),mid=p=>[0,1].map(i=>p.f.reduce((a,q)=>a+q[i],0)/p.f.length);
+const near1=(p,q)=>p.f.length==2&&Math.hypot(p.f[1][0]-q[0],p.f[1][1]-q[1])<Math.hypot(p.f[0][0]-q[0],p.f[0][1]-q[1])?1:0;
+function save(){try{localStorage.setItem(STORE,JSON.stringify({base,edits,seen,old}))}catch(e){say('Trình duyệt không tự lưu được. Bấm "Tải labels.csv" ngay.')}}
+$('dir').onchange=async e=>{const all=[...e.target.files],find=n=>all.find(f=>f.webkitRelativePath.split('/').slice(1).join('/')==n);e.target.blur();
+const fi=find('court_images.csv'),fl=find('labels.csv'),fw=find('labels_can_xem.csv');if(!fi||!fl)return say('Thư mục này thiếu court_images.csv hoặc labels.csv. Hãy chọn đúng thư mục data.');
+files=new Map(all.map(f=>[f.webkitRelativePath.split('/').slice(1).join('/'),f]));images=readCsv(await fi.text()).filter(r=>files.has(r.image));orig={};why={};
+const text=await fl.text(),rows=readCsv(text);if(rows.length&&!('u1'in rows[0])){images=[];queue=[];show();return say('labels.csv trong thư mục này là dạng cũ, mỗi người một điểm. Lấy bản mới nhất của repo về rồi chọn lại. File bạn đã chấm thì giữ lại, sau đó bấm "Nạp file kiểu cũ".')}
+for(const r of rows){const f=['1','2'].filter(i=>+r['visible'+i]).map(i=>[+r['u'+i],+r['v'+i]]);(orig[key(r)]??={})[r.side]={f,hid:f.length<2,airborne:+r.airborne,source:r.source}}
+if(fw)for(const r of readCsv(await fw.text()))(why[key(r)]??=[]).push((VN[r.side]?VN[r.side]+': ':'')+r.reason);
+base=text.length+'_'+[...text].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);edits={};seen={};old={};let note='';
+try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d&&d.base==base){edits=d.edits;seen=d.seen;old=d.old||{};note=' Đã mở lại phần bạn làm lần trước.'}else if(d&&Object.keys(d.edits).length)note=' labels.csv đã khác lần trước nên các sửa cũ không được dùng.'}catch(e){}
+build();say(`${images.length} ảnh, ${Object.keys(orig).length} ảnh có nhãn, ${Object.keys(why).length} ảnh cần xem.${note}`)};
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;return Math.imul(h,1540483477)>>>0}
+function build(){const m=$('list').value,k=key;queue=m=='all'?images:m=='check'?images.filter(r=>why[k(r)]):m=='none'?images.filter(r=>!orig[k(r)]):m=='old'?images.filter(r=>old[k(r)]):images.filter(r=>orig[k(r)]).sort((a,b)=>hash(k(a))-hash(k(b))).slice(0,100);
+queue=[...queue];at=Math.max(0,queue.findIndex(r=>!seen[k(r)]));show()}
+$('list').onchange=e=>{e.target.blur();if(images.length)build()};
+function show(){const r=cur();img=null;if(!r){draw();$('pos').textContent='Danh sách này không có ảnh';$('why').textContent='';return}
+const l=label(key(r));sel=!full(l?.near)?'near':!full(l?.far)?'far':'near';const id=++loadId,i=new Image(),u=URL.createObjectURL(files.get(r.image));
+i.onload=()=>{URL.revokeObjectURL(u);if(id==loadId){img=i;fit()}};i.onerror=()=>say('Không mở được ảnh '+r.image);i.src=u;draw()}
+const dpr=()=>devicePixelRatio||1;
+function prep(c){const r=c.getBoundingClientRect(),d=dpr();c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return[g,r.width,r.height]}
+function fit(){const r=$('stage').getBoundingClientRect();if(img){const s=Math.min(r.width/img.width,r.height/img.height);view={s,x:(r.width-img.width*s)/2,y:(r.height-img.height*s)/2}}draw()}
+function cross(g,x,y,c,n){g.strokeStyle='#000';for(const w of[4,2]){g.lineWidth=w;g.beginPath();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*4,y+b*4);g.lineTo(x+a*n,y+b*n)}g.stroke();g.strokeStyle=c}}
+function ring(g,x,y,t,c){g.font='bold 13px system-ui';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+function marks(g,p,o,c,X,n){if(o){const[x,y]=X(o);g.setLineDash([4,3]);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,7,0,7);g.stroke();g.setLineDash([])}
+p?.f.forEach((q,i)=>{const[x,y]=X(q);cross(g,x,y,c,n);ring(g,x+(p.f.length==2&&!i?-18:10),y-8,i+1,c)})}
+function draw(){const[g,W,H]=prep($('cv')),r=cur(),l=r&&label(key(r));g.clearRect(0,0,W,H);
+if(img){g.imageSmoothingEnabled=view.s<3;g.drawImage(img,view.x,view.y,img.width*view.s,img.height*view.s);for(const s of SIDES)marks(g,l?.[s],old[key(r)]?.[s],COL[s],q=>[q[0]*view.s+view.x,q[1]*view.s+view.y],13)}
+for(const s of SIDES){const[z,w,h]=prep($('z'+s)),p=l?.[s];$('z'+s).classList.toggle('on',s==sel);z.fillStyle='#000';z.fillRect(0,0,w,h);
+$('t'+s).textContent=`${VN[s]} (${s=='near'?1:2}): `+(!p||!p.f.length&&!p.hid?'chưa chấm':!full(p)?'còn thiếu một bàn chân':(!p.f.length?'hai chân bị che':(p.airborne?'đang bay':'chạm sàn')+(p.f.length<2?', một chân bị che':''))+', '+p.source);
+const o=old[key(r||{})]?.[s],a=p?.f.length?p.f:o?[o]:[];if(img&&a.length){const[u,v]=mid({f:a}),wide=Math.abs(a[0][0]-a.at(-1)[0]),tall=Math.abs(a[0][1]-a.at(-1)[1]);
+const k=Math.min((s=='near'?2.2:4)*1920/img.width,w*.7/(wide||1),h*.6/(tall||1));z.drawImage(img,u-w/2/k,v-h*.6/k,w/k,h/k,0,0,w,h);marks(z,p,o,COL[s],q=>[(q[0]-u)*k+w/2,(q[1]-v)*k+h*.6],9)}}
+if(r){$('pos').textContent=`${r.video}, frame ${r.frame} · ${at+1}/${queue.length} · đã xem ${queue.filter(q=>seen[key(q)]).length}`;$('why').textContent=label(key(r))===null?'Ảnh này sẽ bị bỏ khỏi labels.csv':[...(why[key(r)]||[]),...(old[key(r)]?.why||[])].join('; ')}}
+function go(d){at=Math.max(0,Math.min(queue.length-1,at+d));show()}
+function change(f){const r=cur();if(!r||!img)return;const k=key(r),l=structuredClone(label(k)||{});l[sel]=f(l[sel]);edits[k]=l;save();draw()}
+function complete(l){return l===undefined||l===null||(full(l.near)&&full(l.far))}
+function ok(){const r=cur();if(!r)return;const l=label(key(r));if(!complete(l))return say('Ảnh này chưa chấm đủ. Mỗi người hai bàn chân, chân bị che thì bấm H. Không dùng ảnh này thì bấm D.');
+if(l?.near.f.length&&l.far.f.length&&mid(l.far)[1]>=mid(l.near)[1])return say('Người xa phải nằm cao hơn người gần trên ảnh. Kiểm tra lại hai điểm.');
+seen[key(r)]=1;save();if(at==queue.length-1){draw();say('Hết danh sách. Bấm "Tải labels.csv".')}else{say('');go(1)}}
+$('ok').onclick=e=>{e.target.blur();ok()};$('prev').onclick=e=>{e.target.blur();go(-1)};for(const s of SIDES)$('z'+s).onclick=()=>{sel=s;draw()};
+let press=null;const cv=$('cv');
+cv.onpointerdown=e=>{press=[e.offsetX,e.offsetY,view.x,view.y,false];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{mouse=[(e.offsetX-view.x)/view.s,(e.offsetY-view.y)/view.s];if(!press)return;const a=e.offsetX-press[0],b=e.offsetY-press[1];if(press[4]||Math.hypot(a,b)>6){press[4]=true;view.x=press[2]+a;view.y=press[3]+b;draw()}};
+cv.onpointerup=e=>{const p=press;press=null;if(!p||p[4]||!img)return;const u=Math.round((p[0]-view.x)/view.s*10)/10,v=Math.round((p[1]-view.y)/view.s*10)/10;if(u<0||v<0||u>=img.width||v>=img.height)return;
+if(label(key(cur()))?.[sel]?.f.some(q=>q[0]==u&&q[1]==v))return;
+change(o=>{const f=structuredClone(o?.f||[]);if(f.length==2)f[near1(o,[u,v])]=[u,v];else f.push([u,v]);f.sort((a,b)=>a[0]-b[0]);return{f,hid:false,airborne:o?.airborne||0,source:'manual'}});
+const l=label(key(cur()));if(full(l[sel])){if(!full(l.near))sel='near';else if(!full(l.far))sel='far'}draw()};
+cv.onwheel=e=>{e.preventDefault();const s=Math.max(.1,Math.min(20,view.s*Math.exp(-e.deltaY*.0015))),r=s/view.s;view.x=e.offsetX-(e.offsetX-view.x)*r;view.y=e.offsetY-(e.offsetY-view.y)*r;view.s=s;draw()};
+onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName=='SELECT'||!cur())return;const k=e.key.toLowerCase(),l=label(key(cur()));
+if(k==' '){e.preventDefault();ok()}else if(k=='arrowleft')go(-1);else if(k=='arrowright')go(1);else if(k=='1'||k=='2'){sel=SIDES[k-1];draw()}
+else if(k=='b'){if(l?.[sel]?.f.length)change(o=>({...o,airborne:1-o.airborne,source:'manual'}))}
+else if(k=='h'){change(o=>{let f=structuredClone(o?.f||[]);if(f.length==2)f.splice(near1(o,mouse),1);else if(o?.hid)f=[];return{f,hid:true,airborne:f.length?o.airborne:0,source:'manual'}})}
+else if(k=='x')change(o=>({f:[],hid:false,airborne:o?.airborne||0,source:'manual'}));
+else if(k=='z'){delete edits[key(cur())];delete seen[key(cur())];save();draw()}
+else if(k=='d'){edits[key(cur())]=null;save();draw()}};
+function toCsv(){const o=[HEAD.join(',')];let half=0;for(const k of new Set([...images.map(key),...Object.keys(orig)])){const l=label(k);if(!l)continue;if(!full(l.near)||!full(l.far)){half++;continue}for(const s of SIDES){const p=l[s],[a,b]=[0,1].map(i=>p.f[i]?[...p.f[i],1]:['','',0]);o.push([...k.split('|'),s,...a,...b,p.airborne,p.source].join(','))}}return[o.join('\n')+'\n',half]}
+$('exp').onclick=e=>{e.target.blur();if(!images.length)return;const[t,half]=toCsv(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='labels.csv';a.click();say(`Đã tải labels.csv, ${Object.keys(edits).length} ảnh có sửa.`+(half?` Chưa ghi ${half} ảnh chấm dở.`:'')+' Đổi tên thành labels_<tên bạn>.csv, để vào data/dang_lam/, rồi gộp bằng tools/gop_nhan.py. Không chép đè data/labels.csv.')};
+// File 8 cột (một điểm giữa mỗi người): không tách được thành hai bàn chân.
+// Người máy đặt đúng thì giữ hai bàn chân của máy và lấy cờ bạn đã đặt. Còn lại hiện điểm cũ làm mốc để chấm lại.
+$('old').onchange=async e=>{const file=e.target.files[0];e.target.blur();if(!file)return;const rows=readCsv(await file.text());e.target.value='';
+if(!images.length)return say('Chọn thư mục data trước, rồi mới nạp file kiểu cũ.');if(!rows.length||!('u'in rows[0])||!('side'in rows[0]))return say(file.name+' không phải file nhãn chân kiểu cũ (cột u, v).');
+const known=new Set(images.map(key)),had=new Set(rows.map(key)),fromPage=rows.some(r=>r.source=='auto'),now=new Set();let kept=0,redo=0,mine=0,lost=0;
+for(const r of rows){const k=key(r);if(r.source!='manual')continue;if(!known.has(k)){lost++;continue}if(k in edits&&!now.has(k)){mine++;continue}now.add(k);
+const m=orig[k]?.[r.side],p=+r.visible?[+r.u,+r.v]:null,l=structuredClone(label(k)||{}),o=old[k]??={why:[]};
+if(p&&m?.f.length==2&&Math.hypot(mid(m)[0]-p[0],mid(m)[1]-p[1])<1){l[r.side]={...structuredClone(m),airborne:+r.airborne,source:'manual'};kept++}
+else{l[r.side]={f:[],hid:false,airborne:+r.airborne,source:'manual'};if(p)o[r.side]=p;o.why.push(VN[r.side]+': '+(p?'chấm lại hai bàn chân, vòng nét đứt là điểm giữa cũ của bạn':'bạn đã ghi bị che, xem lại từng bàn chân'));redo++}edits[k]=l}
+let gone=0;if(fromPage)for(const k in orig)if(!had.has(k)&&!old[k]){old[k]={why:['Không có trong file cũ. Nếu bạn đã bỏ ảnh này thì bấm D']};gone++}
+for(const k in old)if(!old[k].why.length)delete old[k];else delete seen[k];save();$('list').value='old';build();
+say(`${file.name}: giữ được ${kept} người, cần chấm lại ${redo} người`+(gone?`, ${gone} ảnh không có trong file cũ`:'')+(mine?`, bỏ qua ${mine} người bạn đã chấm kiểu mới`:'')+(lost?`, ${lost} người thuộc ảnh không có trên máy`:'')+'. File cũ vẫn còn nguyên.')};
+addEventListener('resize',fit);
+</script></body></html>

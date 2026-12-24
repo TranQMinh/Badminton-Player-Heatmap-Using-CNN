@@ -1,0 +1,36 @@
+# Data nặng: để trên Drive, không đưa lên GitHub
+data/raw/
+data/court_roboflow/
+data/aug/
+data/dang_lam/
+data/autolabel_pose.jsonl
+tools/label_kit/raw/
+tools/label_kit/clips/
+tools/label_kit/frames/
+*.zip
+*.tar
+*.mp4
+*.mkv
+*.webm
+
+# Kết quả train. Chỉ model cuối cùng trong weights/ được commit
+runs/
+*.pt
+*.pth
+!weights/courtnet.pt
+!weights/footnet.pt
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Khóa bí mật và file của máy
+.env
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

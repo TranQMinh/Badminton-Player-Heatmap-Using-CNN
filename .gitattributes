@@ -1,0 +1,6 @@
+# Giữ một kiểu xuống dòng trên Windows, Mac, Linux để git không báo cả file bị đổi
+* text=auto eol=lf
+*.pt binary
+*.pdf binary
+*.png binary
+*.jpg binary
