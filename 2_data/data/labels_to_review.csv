@@ -1,0 +1,212 @@
+video,frame,side,reason
+badminton_14,0,far,model is not sure this is a player
+match_04,11412,far,AI marked both feet as off the floor (airborne = 1)
+match_04,17851,near,model is not sure this is a player
+match_04,17851,near,model is not sure about the foot position
+match_04,18446,far,"model was wrong, AI placed the points again from the image"
+match_06,4224,far,"model was wrong, AI placed the points again from the image"
+match_08,6606,near,AI marked both feet as off the floor (airborne = 1)
+match_11,711,near,"one foot is hidden, AI removed the point guessed by the model"
+match_13,8466,far,"model was wrong, AI placed the points again from the image"
+match_17,1114,far,model is not sure about the foot position
+match_17,4590,far,model missed this player at first and had to search again
+match_17,8985,far,"model was wrong, AI placed the points again from the image"
+match_17,9564,far,model is not sure this is a player
+match_22,610,near,"model was wrong, AI placed the points again from the image"
+match_22,8129,near,"model was wrong, AI placed the points again from the image"
+match_25,1949,far,"one foot is hidden, AI removed the point guessed by the model"
+match_25,6323,far,"both feet are hidden, AI removed the points guessed by the model"
+match_25,6469,far,"one foot is hidden, AI removed the point guessed by the model"
+match_26,422,near,AI marked both feet as off the floor (airborne = 1)
+match_27,821,far,AI marked both feet as off the floor (airborne = 1)
+match_27,4624,near,model is not sure about the foot position
+match_27,7895,near,model missed this player at first and had to search again
+match_28,1386,far,"model was wrong, AI placed the points again from the image"
+match_28,2252,far,model is not sure this is a player
+match_28,5674,far,"model was wrong, AI placed the points again from the image"
+match_31,6497,far,model missed this player at first and had to search again
+match_31,10042,far,"model was wrong, AI placed the points again from the image"
+match_36,1184,far,"one foot is hidden, AI removed the point guessed by the model"
+match_36,3604,near,"model was wrong, AI placed the points again from the image"
+match_36,5597,far,"the two points almost coincide, model may have put both on one foot"
+match_36,6832,far,"the two points almost coincide, model may have put both on one foot"
+match_38,10249,far,"model was wrong, AI placed the points again from the image"
+match_42,9120,near,AI marked both feet as off the floor (airborne = 1)
+match_43,13194,near,AI marked both feet as off the floor (airborne = 1)
+match_44,2548,near,"model was wrong, AI placed the points again from the image"
+match_44,2730,far,AI marked both feet as off the floor (airborne = 1)
+match_44,3913,far,model missed this player at first and had to search again
+match_46,1760,near,"model was wrong, AI placed the points again from the image"
+match_56,3605,far,"model was wrong, AI placed the points again from the image"
+match_57,5397,near,"model was wrong, AI placed the points again from the image"
+match_57,6034,far,model is not sure this is a player
+match_60,2587,far,model is not sure this is a player
+match_64,5534,far,"model was wrong, AI placed the points again from the image"
+match_64,6324,near,"model was wrong, AI placed the points again from the image"
+match_72,6579,near,"model was wrong, AI placed the points again from the image"
+match_73,450,far,model does not see both feet
+match_73,900,near,AI marked both feet as off the floor (airborne = 1)
+match_73,2700,near,AI marked both feet as off the floor (airborne = 1)
+match_75,1386,near,AI marked both feet as off the floor (airborne = 1)
+match_75,1848,near,AI marked both feet as off the floor (airborne = 1)
+match_75,3542,far,AI marked both feet as off the floor (airborne = 1)
+match_78,453,near,"model was wrong, AI placed the points again from the image"
+match_78,453,near,AI marked both feet as off the floor (airborne = 1)
+match_78,2718,far,"model was wrong, AI placed the points again from the image"
+match_80,7011,near,"model was wrong, AI placed the points again from the image"
+match_80,10408,far,"both feet are hidden, AI removed the points guessed by the model"
+match_80,10408,near,AI marked both feet as off the floor (airborne = 1)
+match_80,10408,near,model is not sure about the foot position
+match_81,4297,far,"one foot is hidden, AI removed the point guessed by the model"
+match_82,9277,far,model does not see both feet
+match_85,914,far,"model was wrong, AI placed the points again from the image"
+match_85,6200,far,"one foot is hidden, AI removed the point guessed by the model"
+match_87,5110,near,model is not sure about the foot position
+match_87,5541,far,"one foot is hidden, AI removed the point guessed by the model"
+match_87,5541,near,"model was wrong, AI placed the points again from the image"
+match_92,1485,far,"one foot is hidden, AI removed the point guessed by the model"
+match_94,5460,near,AI marked both feet as off the floor (airborne = 1)
+match_94,6300,far,"one foot is hidden, AI removed the point guessed by the model"
+match_107,1240,far,"model was wrong, AI placed the points again from the image"
+match_107,7130,near,"model was wrong, AI placed the points again from the image"
+match_111,3150,far,model is not sure about the foot position
+match_116,5698,near,"model was wrong, AI placed the points again from the image"
+match_118,0,far,"the two points almost coincide, model may have put both on one foot"
+match_118,488,far,AI marked both feet as off the floor (airborne = 1)
+match_118,1037,far,"one foot is hidden, AI removed the point guessed by the model"
+match_118,1403,far,AI marked both feet as off the floor (airborne = 1)
+match_118,2379,far,"model was wrong, AI placed the points again from the image"
+match_118,2379,near,AI marked both feet as off the floor (airborne = 1)
+match_121,4104,near,"one foot is hidden, AI removed the point guessed by the model"
+match_121,6232,near,"model was wrong, AI placed the points again from the image"
+match_121,6232,far,"model was wrong, AI placed the points again from the image"
+match_123,459,far,"model was wrong, AI placed the points again from the image"
+match_125,755,far,"the two points almost coincide, model may have put both on one foot"
+match_125,4379,far,"model was wrong, AI placed the points again from the image"
+match_127,1924,near,"model was wrong, AI placed the points again from the image"
+match_132,613,far,model missed this player at first and had to search again
+match_132,1307,far,model missed this player at first and had to search again
+match_132,3605,far,"model was wrong, AI placed the points again from the image"
+match_132,3690,far,model missed this player at first and had to search again
+match_132,4057,far,model missed this player at first and had to search again
+match_132,4449,far,model missed this player at first and had to search again
+match_132,4742,far,model missed this player at first and had to search again
+match_132,4742,far,model is not sure about the foot position
+Match_133,171,far,model is not sure about the foot position
+match_134,9548,far,model is not sure about the foot position
+match_135,20820,near,AI marked both feet as off the floor (airborne = 1)
+match_137,4543,near,"model was wrong, AI placed the points again from the image"
+match_138,9981,near,"model was wrong, AI placed the points again from the image"
+match_138,12762,far,"model did not find this player, both feet are written as hidden"
+match_139,715,near,AI marked both feet as off the floor (airborne = 1)
+match_139,14318,near,model is not sure about the foot position
+match_139,16825,near,AI marked both feet as off the floor (airborne = 1)
+match_140,9385,far,"one foot is hidden, AI removed the point guessed by the model"
+match_140,19775,near,AI marked both feet as off the floor (airborne = 1)
+match_142,1697,far,"one foot is hidden, AI removed the point guessed by the model"
+match_142,2429,near,AI marked both feet as off the floor (airborne = 1)
+match_142,11449,far,"both feet are hidden, AI removed the points guessed by the model"
+match_143,2161,near,"model was wrong, AI placed the points again from the image"
+match_144,20856,near,AI marked both feet as off the floor (airborne = 1)
+match_144,29013,far,"model did not find this player, both feet are written as hidden"
+match_146,11147,far,"one foot is hidden, AI removed the point guessed by the model"
+match_146,13856,near,"model was wrong, AI placed the points again from the image"
+match_146,13915,far,"model was wrong, AI placed the points again from the image"
+match_146,19422,far,"one foot is hidden, AI removed the point guessed by the model"
+match_147,10538,far,"one foot is hidden, AI removed the point guessed by the model"
+match_147,39317,far,"model was wrong, AI placed the points again from the image"
+match_147,39322,far,"model was wrong, AI placed the points again from the image"
+match_148,6348,far,"one foot is hidden, AI removed the point guessed by the model"
+match_148,6703,far,AI marked both feet as off the floor (airborne = 1)
+match_148,9359,far,model is not sure this is a player
+match_148,10253,far,"model was wrong, AI placed the points again from the image"
+match_148,10443,far,"model was wrong, AI placed the points again from the image"
+match_149,36951,far,model does not see both feet
+match_149,37076,far,model does not see both feet
+match_150,3998,far,"one foot is hidden, AI removed the point guessed by the model"
+match_150,4583,far,"model was wrong, AI placed the points again from the image"
+match_150,9357,far,"one foot is hidden, AI removed the point guessed by the model"
+match_150,11978,far,"one foot is hidden, AI removed the point guessed by the model"
+match_150,11978,near,"one foot is hidden, AI removed the point guessed by the model"
+match_151,1638,far,model is not sure about the foot position
+match_152,23310,far,"model was wrong, AI placed the points again from the image"
+match_154,2163,far,AI marked both feet as off the floor (airborne = 1)
+match_154,14519,near,"the two points almost coincide, model may have put both on one foot"
+match_154,16961,far,AI marked both feet as off the floor (airborne = 1)
+match_155,5473,near,"model was wrong, AI placed the points again from the image"
+match_155,6182,far,"model was wrong, AI placed the points again from the image"
+match_155,21924,near,model missed this player at first and had to search again
+match_155,27218,far,"one foot is hidden, AI removed the point guessed by the model"
+match_156,10373,far,"model was wrong, AI placed the points again from the image"
+match_156,17375,far,AI marked both feet as off the floor (airborne = 1)
+match_156,17375,far,model is not sure this is a player
+match_156,20535,near,"one foot is hidden, AI removed the point guessed by the model"
+match_157,6044,far,"model was wrong, AI placed the points again from the image"
+match_157,14489,far,"model was wrong, AI placed the points again from the image"
+match_157,14489,far,AI marked both feet as off the floor (airborne = 1)
+match_157,14645,near,AI marked both feet as off the floor (airborne = 1)
+match_157,20726,near,AI marked both feet as off the floor (airborne = 1)
+match_158,13640,far,"model was wrong, AI placed the points again from the image"
+match_158,29218,far,"one foot is hidden, AI removed the point guessed by the model"
+match_159,13567,far,"model was wrong, AI placed the points again from the image"
+match_161,8680,near,"model was wrong, AI placed the points again from the image"
+match_162,24442,far,"one foot is hidden, AI removed the point guessed by the model"
+match_163,4681,far,"model was wrong, AI placed the points again from the image"
+match_164,1001,far,"model was wrong, AI placed the points again from the image"
+match_164,8682,far,"one foot is hidden, AI removed the point guessed by the model"
+match_164,9530,far,"model was wrong, AI placed the points again from the image"
+match_165,2893,far,"model was wrong, AI placed the points again from the image"
+match_165,7764,far,"one foot is hidden, AI removed the point guessed by the model"
+match_168,4719,far,"the two points almost coincide, model may have put both on one foot"
+match_168,5554,near,AI marked both feet as off the floor (airborne = 1)
+match_168,8444,far,"one foot is hidden, AI removed the point guessed by the model"
+match_168,12273,near,"model was wrong, AI placed the points again from the image"
+match_169,8119,far,"model was wrong, AI placed the points again from the image"
+match_169,16052,far,"one foot is hidden, AI removed the point guessed by the model"
+match_169,16052,near,AI marked both feet as off the floor (airborne = 1)
+match_172,7843,near,AI marked both feet as off the floor (airborne = 1)
+match_172,22935,far,"one foot is hidden, AI removed the point guessed by the model"
+match_173,2479,far,AI marked both feet as off the floor (airborne = 1)
+match_173,4248,near,AI marked both feet as off the floor (airborne = 1)
+match_173,8923,far,"model was wrong, AI placed the points again from the image"
+match_173,10200,far,"one foot is hidden, AI removed the point guessed by the model"
+match_175,12502,far,"one foot is hidden, AI removed the point guessed by the model"
+match_175,12577,near,AI marked both feet as off the floor (airborne = 1)
+match_176,26735,far,model missed this player at first and had to search again
+match_176,35702,near,"model was wrong, AI placed the points again from the image"
+match_177,5416,far,AI marked both feet as off the floor (airborne = 1)
+match_177,7596,near,"model was wrong, AI placed the points again from the image"
+match_178,1673,near,"model was wrong, AI placed the points again from the image"
+match_178,6087,far,"model was wrong, AI placed the points again from the image"
+match_178,11813,near,"model was wrong, AI placed the points again from the image"
+match_178,11813,far,"one foot is hidden, AI removed the point guessed by the model"
+match_181,12501,far,"one foot is hidden, AI removed the point guessed by the model"
+match_182,4806,far,model is not sure this is a player
+match_182,8255,far,model is not sure this is a player
+match_182,10957,near,AI marked both feet as off the floor (airborne = 1)
+other_02,5364,far,"model was wrong, AI placed the points again from the image"
+other_02,25926,far,"one foot is hidden, AI removed the point guessed by the model"
+other_02,37548,near,"model was wrong, AI placed the points again from the image"
+other_02,43806,near,"model was wrong, AI placed the points again from the image"
+other_03,7776,near,AI marked both feet as off the floor (airborne = 1)
+other_03,14580,near,"model was wrong, AI placed the points again from the image"
+other_03,23328,near,"model was wrong, AI placed the points again from the image"
+other_04,7560,far,"model was wrong, AI placed the points again from the image"
+other_04,22140,far,"model was wrong, AI placed the points again from the image"
+other_05,1428,far,AI marked both feet as off the floor (airborne = 1)
+other_05,4284,far,AI marked both feet as off the floor (airborne = 1)
+other_05,4284,far,model is not sure this is a player
+other_05,4896,near,AI marked both feet as off the floor (airborne = 1)
+other_05,8568,far,"model was wrong, AI placed the points again from the image"
+other_06,13356,far,AI marked both feet as off the floor (airborne = 1)
+other_06,14469,near,"model was wrong, AI placed the points again from the image"
+other_06,23002,far,"model was wrong, AI placed the points again from the image"
+other_07,10520,far,model is not sure this is a player
+other_07,16043,far,AI marked both feet as off the floor (airborne = 1)
+other_08,524,far,"model was wrong, AI placed the points again from the image"
+other_08,4716,far,"model was wrong, AI placed the points again from the image"
+other_08,7860,far,"one foot is hidden, AI removed the point guessed by the model"
+other_08,7860,near,"one foot is hidden, AI removed the point guessed by the model"
+other_08,8122,far,"one foot is hidden, AI removed the point guessed by the model"
+other_08,8122,near,"model was wrong, AI placed the points again from the image"
+other_10,10656,far,AI marked both feet as off the floor (airborne = 1)
