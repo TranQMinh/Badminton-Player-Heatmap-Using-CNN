@@ -1,0 +1,4 @@
+video,split
+match01_c01,train
+match01_c02,train
+match02_c01,test

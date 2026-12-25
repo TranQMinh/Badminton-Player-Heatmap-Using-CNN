@@ -1,12 +1,12 @@
-"""Kiểm tra data, notebook và code trước khi mở pull request.
+"""Check data, notebooks and code before opening a pull request.
 
-Biên soạn cho: Trần Quang Minh – Meloncheo
+Prepared for: Trần Quang Minh – Meloncheo
 
-Chạy từ thư mục gốc của repo (chỉ cần Python, không cài thêm gì):
-    python tools/kiem_tra.py
+Run from the repo root (needs only Python, nothing to install):
+    python tools/check_data.py
 
-LỖI        phải sửa xong mới mở pull request
-CẢNH BÁO   đọc và tự quyết định
+ERROR      must be fixed before opening a pull request
+WARNING    read it and decide yourself
 """
 import csv
 import json
@@ -25,7 +25,7 @@ COLUMNS = {
     "court_points_aug.csv": ["image", "video", "frame", "point", "u", "v", "visible"],
     "labels_aug.csv": ["image", "video", "frame", "side", "u1", "v1", "visible1", "u2", "v2", "visible2", "airborne", "source"],
 }
-OLD_LABELS = ["side", "u", "v", "visible", "airborne", "source"]  # dạng cũ: một điểm giữa cho mỗi người
+OLD_LABELS = ["side", "u", "v", "visible", "airborne", "source"]  # old format: one midpoint per player
 OPTIONAL = {"court_points_aug.csv", "labels_aug.csv"}
 POINTS = ["x1y1", "x2y1", "x3y1", "x4y1", "x5y1", "x1y2", "x5y2", "x1y3", "x3y3", "x5y3",
           "x1y4", "x3y4", "x5y4", "x1y5", "x5y5", "x1y6", "x2y6", "x3y6", "x4y6", "x5y6"]
@@ -37,33 +37,33 @@ MB = 1024 * 1024
 
 
 class BadFile(Exception):
-    """File CSV hỏng tới mức không đọc tiếp được."""
+    """The CSV file is too broken to keep reading."""
 
 
 def read_csv(path, columns=None):
-    """Đọc CSV thành danh sách dict. Báo BadFile nếu file bị Excel hoặc git làm hỏng."""
+    """Read a CSV into a list of dicts. Raises BadFile if Excel or git damaged the file."""
     try:
         text = Path(path).read_text(encoding="utf-8")
     except UnicodeDecodeError:
-        raise BadFile("không phải UTF-8, thường do lưu bằng Excel. Lấy lại bản cũ bằng git rồi sửa bằng công cụ trong tools/")
+        raise BadFile("not UTF-8, usually because it was saved with Excel. Restore the old version with git, then edit with the tools in tools/")
     if re.search(r"^(<{7}|={7}|>{7})", text, re.M):
-        raise BadFile("còn dấu conflict của git (<<<<<<<, =======, >>>>>>>)")
+        raise BadFile("still has git conflict markers (<<<<<<<, =======, >>>>>>>)")
     if text.startswith("\ufeff"):
-        raise BadFile("có ký tự BOM ở đầu, do Excel ghi. Lấy lại bản cũ bằng git rồi sửa bằng công cụ trong tools/")
+        raise BadFile("starts with a BOM character written by Excel. Restore the old version with git, then edit with the tools in tools/")
     lines = text.splitlines()
     if not lines:
-        raise BadFile("file rỗng")
+        raise BadFile("empty file")
     if ";" in lines[0] or "\t" in lines[0]:
-        raise BadFile("các cột ngăn bằng ; hoặc tab thay vì dấu phẩy, do Excel ghi")
+        raise BadFile("columns are separated by ; or tab instead of commas, written by Excel")
     rows = list(csv.reader(lines))
     head = rows[0]
     if columns and "side" in columns and head[-6:] == OLD_LABELS:
-        raise BadFile("đây là dạng cũ, một điểm giữa cho mỗi người. Dạng mới có hai bàn chân (u1, v1, u2, v2). Đừng xóa file này, báo Minh")
+        raise BadFile("this is the old format with one midpoint per player. The new format has two feet (u1, v1, u2, v2). Do not delete this file, tell Minh")
     if columns and head != columns:
-        raise BadFile(f"cột phải là {','.join(columns)} nhưng đang là {','.join(head)}")
+        raise BadFile(f"columns must be {','.join(columns)} but are {','.join(head)}")
     for i, r in enumerate(rows[1:], 2):
         if len(r) != len(head):
-            raise BadFile(f"dòng {i} có {len(r)} cột thay vì {len(head)}. Số thập phân phải dùng dấu chấm, không dùng dấu phẩy")
+            raise BadFile(f"line {i} has {len(r)} columns instead of {len(head)}. Decimals must use a point, not a comma")
     return [dict(zip(head, r)) for r in rows[1:]]
 
 
@@ -72,9 +72,9 @@ class Report:
         self.errors, self.warnings = [], []
 
     def add(self, where, problems, warn=False):
-        """problems là danh sách ví dụ của cùng một loại lỗi: in số lượng và 3 ví dụ đầu."""
+        """problems lists examples of the same kind of issue: print the count and the first 3."""
         if problems:
-            more = f" (và {len(problems) - 3} chỗ khác)" if len(problems) > 3 else ""
+            more = f" (and {len(problems) - 3} more)" if len(problems) > 3 else ""
             (self.warnings if warn else self.errors).append(f"{where}: " + "; ".join(problems[:3]) + more)
 
 
@@ -87,53 +87,53 @@ def number(text):
 
 def check_splits(rows, rep):
     split = {}
-    rep.add("splits.csv", [f"video {v} có {n} dòng" for v, n in Counter(r["video"] for r in rows).items() if n > 1])
-    rep.add("splits.csv", [f"{r['video']}: split là '{r['split']}', phải là train, val hoặc test"
+    rep.add("splits.csv", [f"video {v} has {n} rows" for v, n in Counter(r["video"] for r in rows).items() if n > 1])
+    rep.add("splits.csv", [f"{r['video']}: split is '{r['split']}', must be train, val or test"
                            for r in rows if r["split"] not in ("train", "val", "test")])
     same = defaultdict(set)
     for r in rows:
         split[r["video"]] = r["split"]
         same[r["video"].lower()].add(r["video"])
-    rep.add("splits.csv", [f"{', '.join(sorted(s))} chỉ khác nhau chữ hoa, chữ thường" for s in same.values() if len(s) > 1])
-    match = defaultdict(set)  # tran01_c01, tran01_c02 là hai clip của trận tran01
+    rep.add("splits.csv", [f"{', '.join(sorted(s))} differ only in upper and lower case" for s in same.values() if len(s) > 1])
+    match = defaultdict(set)  # match01_c01 and match01_c02 are two clips of match01
     for v, s in split.items():
         if m := re.fullmatch(r"(.+)_c\d+", v):
             match[m[1]].add(s)
-    rep.add("splits.csv", [f"trận {m} nằm ở cả {' và '.join(sorted(s))}" for m, s in match.items() if len(s) > 1])
+    rep.add("splits.csv", [f"match {m} is in both {' and '.join(sorted(s))}" for m, s in match.items() if len(s) > 1])
     return split
 
 
 def check_images(rows, split, data, rep):
     name = "court_images.csv"
-    rep.add(name, [f"{v} frame {f} có {n} dòng" for (v, f), n in Counter((r["video"], r["frame"]) for r in rows).items() if n > 1])
-    rep.add(name, sorted({f"video {r['video']} chưa có trong splits.csv" for r in rows if r["video"] not in split}))
+    rep.add(name, [f"{v} frame {f} has {n} rows" for (v, f), n in Counter((r["video"], r["frame"]) for r in rows).items() if n > 1])
+    rep.add(name, sorted({f"video {r['video']} is not in splits.csv" for r in rows if r["video"] not in split}))
     bad = [r for r in rows if not (r["width"].isdigit() and r["height"].isdigit() and r["frame"].isdigit())]
-    rep.add(name, [f"{r['video']} frame {r['frame']}: frame, width, height phải là số nguyên" for r in bad])
+    rep.add(name, [f"{r['video']} frame {r['frame']}: frame, width and height must be integers" for r in bad])
     folders = {r["image"].split("/")[0] for r in rows}
-    here = {f for f in folders if (data / f).is_dir()}  # chưa tải ảnh thì bỏ qua
-    rep.add(name, [f"không thấy ảnh {r['image']}" for r in rows if r["image"].split("/")[0] in here and not (data / r["image"]).is_file()])
+    here = {f for f in folders if (data / f).is_dir()}  # skip folders whose images are not downloaded
+    rep.add(name, [f"image {r['image']} not found" for r in rows if r["image"].split("/")[0] in here and not (data / r["image"]).is_file()])
     return {(r["video"], r["frame"]): (int(r["width"]), int(r["height"])) for r in rows if r not in bad}
 
 
 def check_point(at, u, v, visible, size, value):
-    """Trả về (u, v) nếu điểm thấy được và hợp lệ. size là None khi không biết cỡ ảnh."""
+    """Returns (u, v) if the point is visible and valid. size is None when the image size is unknown."""
     x, y = number(u), number(v)
     if visible == "1":
         if x is None or y is None:
-            value.append(f"{at}: visible = 1 nhưng u, v không phải số")
+            value.append(f"{at}: visible = 1 but u, v are not numbers")
             return None
         if x < 0 or y < 0 or (size and (x > size[0] or y > size[1])):
-            value.append(f"{at}: điểm ({u}; {v}) nằm ngoài ảnh")
+            value.append(f"{at}: point ({u}, {v}) is outside the image")
         return x, y
     if visible != "0":
-        value.append(f"{at}: visible phải là 0 hoặc 1")
+        value.append(f"{at}: visible must be 0 or 1")
     elif u or v:
-        value.append(f"{at}: visible = 0 thì u, v phải để trống")
+        value.append(f"{at}: visible = 0 requires empty u, v")
     return None
 
 
 def check_labels(name, rows, kind, split, size, rep):
-    """kind là 'point' (điểm sân) hoặc 'side' (hai bàn chân). Dùng chung cho nhãn gốc và nhãn làm giàu."""
+    """kind is 'point' (court points) or 'side' (two feet). Used for both original and augmented labels."""
     aug = name.endswith("_aug.csv")
     value, order, group, seen = [], [], defaultdict(dict), Counter()
     for r in rows:
@@ -145,46 +145,46 @@ def check_labels(name, rows, kind, split, size, rep):
             if p := check_point(at, r["u"], r["v"], r["visible"], wh, value):
                 group[key][r[kind]] = p
             continue
-        feet = [check_point(f"{at} chân {i}", r["u" + i], r["v" + i], r["visible" + i], wh, value) for i in "12"]
+        feet = [check_point(f"{at} foot {i}", r["u" + i], r["v" + i], r["visible" + i], wh, value) for i in "12"]
         if feet[0] and feet[1] and feet[0][0] > feet[1][0]:
-            order.append(f"{at}: u1 lớn hơn u2. Chân 1 phải là chân bên trái trên ảnh, lật ảnh thì phải đổi chỗ hai chân")
+            order.append(f"{at}: u1 is larger than u2. Foot 1 must be the left foot in the image; when flipping an image, swap the two feet")
         if r["visible1"] == "0" and r["visible2"] == "1":
-            order.append(f"{at}: chỉ thấy một chân thì ghi vào u1, v1")
+            order.append(f"{at}: if only one foot is visible, write it to u1, v1")
         if both := [p for p in feet if p]:
             group[key][r[kind]] = tuple(sum(c) / len(both) for c in zip(*both))
     rep.add(name, value)
     rep.add(name, order)
-    rep.add(name, [f"{k if aug else ' frame '.join(k)} {p} có {n} dòng" for (k, p), n in seen.items() if n > 1])
-    rep.add(name, sorted({f"video {r['video']} chưa có trong splits.csv" for r in rows if r["video"] not in split}))
+    rep.add(name, [f"{k if aug else ' frame '.join(k)} {p} has {n} rows" for (k, p), n in seen.items() if n > 1])
+    rep.add(name, sorted({f"video {r['video']} is not in splits.csv" for r in rows if r["video"] not in split}))
     have = defaultdict(set)
     for (k, p) in seen:
         have[k].add(p)
     show = (lambda k: k) if aug else " frame ".join
     if kind == "point":
-        rep.add(name, sorted({f"tên điểm lạ '{p}'" for s in have.values() for p in s if not re.fullmatch(r"x[1-5]y[1-6]", p)}))
-        rep.add(name, [f"{show(k)} thiếu {', '.join(p for p in POINTS if p not in s)}" for k, s in have.items() if set(POINTS) - s], warn=True)
+        rep.add(name, sorted({f"unknown point name '{p}'" for s in have.values() for p in s if not re.fullmatch(r"x[1-5]y[1-6]", p)}))
+        rep.add(name, [f"{show(k)} is missing {', '.join(p for p in POINTS if p not in s)}" for k, s in have.items() if set(POINTS) - s], warn=True)
         wrong = [k for k, g in group.items() for y in "123456"
                  if f"x1y{y}" in g and f"x5y{y}" in g and g[f"x1y{y}"][0] >= g[f"x5y{y}"][0]]
-        rep.add(name, [f"{show(k)}: x1 nằm bên phải x5. Lật ảnh thì phải đổi tên x1 với x5, x2 với x4" for k in dict.fromkeys(wrong)])
-        rep.add(name, [f"{show(k)}: chỉ thấy {len(g)} điểm, cần ít nhất 4 để tính homography" for k, g in group.items() if len(g) < 4], warn=True)
+        rep.add(name, [f"{show(k)}: x1 is to the right of x5. When flipping an image, rename x1 with x5 and x2 with x4" for k in dict.fromkeys(wrong)])
+        rep.add(name, [f"{show(k)}: only {len(g)} points visible, a homography needs at least 4" for k, g in group.items() if len(g) < 4], warn=True)
     else:
-        rep.add(name, [f"{show(k)} phải có đúng 2 dòng near và far" for k, s in have.items() if s != {"near", "far"}])
-        rep.add(name, [f"{r['video']} frame {r['frame']}: airborne phải là 0 hoặc 1" for r in rows if r["airborne"] not in ("0", "1")])
-        rep.add(name, [f"{r['video']} frame {r['frame']}: source phải là auto hoặc manual" for r in rows if r["source"] not in ("auto", "manual")])
-        rep.add(name, [f"{show(k)}: người near nằm cao hơn người far trên ảnh" for k, g in group.items()
+        rep.add(name, [f"{show(k)} must have exactly 2 rows, near and far" for k, s in have.items() if s != {"near", "far"}])
+        rep.add(name, [f"{r['video']} frame {r['frame']}: airborne must be 0 or 1" for r in rows if r["airborne"] not in ("0", "1")])
+        rep.add(name, [f"{r['video']} frame {r['frame']}: source must be auto or manual" for r in rows if r["source"] not in ("auto", "manual")])
+        rep.add(name, [f"{show(k)}: near player is higher in the image than the far player" for k, g in group.items()
                        if len(g) == 2 and g["near"][1] <= g["far"][1]])
         if not aug:
             auto = {(r["video"], r["frame"]) for r in rows if split.get(r["video"]) == "test" and r["source"] == "auto"}
-            rep.add(name, [f"{len(auto)} ảnh thuộc tập test vẫn là nhãn máy, phải chấm tay"] if auto else [])
+            rep.add(name, [f"{len(auto)} test images have machine labels (source = auto). The report must say so"] if auto else [], warn=True)
 
 
 def check_aug(name, rows, split, data, rep):
     leak = sorted({f"{r['video']} ({split[r['video']]})" for r in rows if split.get(r["video"]) in ("val", "test")})
-    rep.add(name, [f"video {v} không thuộc train. Chỉ được làm giàu ảnh train" for v in leak])
+    rep.add(name, [f"video {v} is not in train. Only train images may be augmented" for v in leak])
     images = dict.fromkeys(r["image"] for r in rows)
-    rep.add(name, [f"'{i}' phải bắt đầu bằng aug/ và chỉ gồm chữ không dấu, số, _ - . /" for i in images if not re.fullmatch(r"aug/[\w./-]+", i, re.A)])
+    rep.add(name, [f"'{i}' must start with aug/ and use only plain letters, digits, _ - . /" for i in images if not re.fullmatch(r"aug/[\w./-]+", i, re.A)])
     if (data / "aug").is_dir():
-        rep.add(name, [f"không thấy ảnh {i}" for i in images if not (data / i).is_file()])
+        rep.add(name, [f"image {i} not found" for i in images if not (data / i).is_file()])
 
 
 def check_data(data, rep):
@@ -193,7 +193,7 @@ def check_data(data, rep):
         path = data / name
         if not path.is_file():
             if name not in OPTIONAL:
-                rep.add(name, ["không có trong data/"])
+                rep.add(name, ["missing from data/"])
             continue
         try:
             tables[name] = read_csv(path, columns)
@@ -212,7 +212,7 @@ def check_data(data, rep):
             check_aug(name, rows, split, data, rep)
         elif name in ("court_points.csv", "labels.csv"):
             lost = {(r["video"], r["frame"]) for r in rows} - set(size)
-            rep.add(name, [f"{v} frame {f} chưa có trong court_images.csv" for v, f in sorted(lost)])
+            rep.add(name, [f"{v} frame {f} is not in court_images.csv" for v, f in sorted(lost)])
     return tables
 
 
@@ -224,19 +224,19 @@ def check_notebooks(root, rep):
         try:
             cells = json.loads(text)["cells"]
         except (ValueError, KeyError):
-            rep.add(name, ["file hỏng, thường do conflict. Lấy lại bản của người làm notebook này"])
+            rep.add(name, ["broken file, usually from a conflict. Restore the notebook owner's version"])
             continue
         if path.parent.name in ("court", "foot") and not NOTEBOOK.fullmatch(path.name):
-            rep.add(name, ["tên phải theo mẫu <tên>_<số>_<việc>.ipynb, ví dụ minh_01_baseline_cnn.ipynb"])
+            rep.add(name, ["name must look like <name>_<number>_<task>.ipynb, for example minh_01_baseline_cnn.ipynb"])
         if len(text) > 5 * MB:
-            rep.add(name, [f"nặng {len(text) / MB:.0f} MB. Xóa bớt ảnh ở output, giữ dưới 5 MB"])
+            rep.add(name, [f"is {len(text) / MB:.0f} MB. Remove images from the outputs, keep it under 5 MB"])
         code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
         if SECRET.search(text):
-            rep.add(name, ["có khóa bí mật (token, api key). Xóa khỏi notebook và hủy khóa đó trên trang đã cấp"])
+            rep.add(name, ["contains a secret (token, api key). Remove it from the notebook and revoke it where it was issued"])
         if m := BANNED.search(code):
-            rep.add(name, [f"dùng model có sẵn: {m[0].strip()}"])
+            rep.add(name, [f"uses a ready-made model: {m[0].strip()}"])
         if any(o.get("output_type") == "error" for c in cells for o in c.get("outputs", [])):
-            rep.add(name, ["còn ô chạy bị lỗi. Chạy lại từ đầu bằng Restart and run all"], warn=True)
+            rep.add(name, ["has a cell that ended in an error. Use Restart and run all"], warn=True)
 
 
 def check_code(root, rep):
@@ -245,33 +245,33 @@ def check_code(root, rep):
             text = path.read_text(encoding="utf-8")
             name = path.relative_to(root).as_posix()
             if m := BANNED.search(text):
-                rep.add(name, [f"dùng model có sẵn: {m[0].strip()}"])
+                rep.add(name, [f"uses a ready-made model: {m[0].strip()}"])
             if SECRET.search(text):
-                rep.add(name, ["có khóa bí mật (token, api key)"])
+                rep.add(name, ["contains a secret (token, api key)"])
 
 
 def check_conflicts(root, rep):
-    """CSV và notebook đã được xem ở trên, ở đây xem code và tài liệu."""
+    """CSVs and notebooks are covered above; this looks at code and documents."""
     files = [p for p in root.rglob("*") if p.suffix in (".md", ".py", ".txt") and not {".venv", "venv", "data", "runs"} & set(p.relative_to(root).parts[:1])]
-    rep.add("conflict", [f"{p.relative_to(root).as_posix()} còn dấu <<<<<<< hoặc >>>>>>>" for p in sorted(files)
+    rep.add("conflict", [f"{p.relative_to(root).as_posix()} still has <<<<<<< or >>>>>>>" for p in sorted(files)
                          if re.search(r"^(<{7}|>{7}) ", p.read_text(encoding="utf-8", errors="replace"), re.M)])
 
 
 def check_big_files(root, rep):
-    """File git sẽ đưa lên. GitHub chặn file trên 100 MB."""
+    """Files git will upload. GitHub rejects files over 100 MB."""
     try:
         out = subprocess.run(["git", "-c", "core.quotepath=off", "ls-files", "-co", "--exclude-standard", "-z"],
                              cwd=root, capture_output=True, check=True).stdout.decode("utf-8")
     except (OSError, subprocess.CalledProcessError):
         return
     sizes = [(p, (root / p).stat().st_size / MB) for p in out.split("\0") if p and (root / p).is_file()]
-    rep.add("file nặng", [f"{p} ({s:.0f} MB)" for p, s in sizes if s > 50])
-    rep.add("ảnh, video nằm ngoài docs/", [p for p, _ in sizes
+    rep.add("large files", [f"{p} ({s:.0f} MB)" for p, s in sizes if s > 50])
+    rep.add("images or videos outside docs/", [p for p, _ in sizes
             if p.lower().endswith((".jpg", ".jpeg", ".png", ".mp4", ".mkv", ".zip")) and not p.startswith("docs/")], warn=True)
 
 
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")  # cmd trên Windows mặc định không in được tiếng Việt
+    sys.stdout.reconfigure(encoding="utf-8")  # cmd on Windows cannot print every character by default
     rep = Report()
     tables = check_data(ROOT / "data", rep)
     check_notebooks(ROOT, rep)
@@ -279,11 +279,11 @@ def main():
     check_conflicts(ROOT, rep)
     check_big_files(ROOT, rep)
     for name, rows in tables.items():
-        print(f"{name}: {len(rows)} dòng")
-    for title, found in (("CẢNH BÁO", rep.warnings), ("LỖI", rep.errors)):
+        print(f"{name}: {len(rows)} rows")
+    for title, found in (("WARNING", rep.warnings), ("ERROR", rep.errors)):
         for line in found:
             print(f"{title}  {line}")
-    print(f"\n{len(rep.errors)} lỗi, {len(rep.warnings)} cảnh báo." + ("" if rep.errors else " Mở pull request được."))
+    print(f"\n{len(rep.errors)} errors, {len(rep.warnings)} warnings." + ("" if rep.errors else " Ready for a pull request."))
     sys.exit(bool(rep.errors))
 
 
