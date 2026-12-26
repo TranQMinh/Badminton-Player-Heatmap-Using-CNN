@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>Label cầu lông</title>
+<html lang="en"><head><meta charset="utf-8"><title>Badminton labeling</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#16191d;color:#e8eaed;height:100vh;display:flex;flex-direction:column}
 header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#22262c;flex-wrap:wrap}
@@ -12,18 +12,18 @@ aside{width:290px;padding:12px;background:#1c2025;overflow:auto;line-height:1.5}
 #cmp{padding:16px;overflow:auto;flex:1}.hide{display:none!important}#pos{margin-left:auto}svg text{font:9px system-ui;fill:#cfd3d8}circle{cursor:pointer}
 </style></head><body>
 <header>
-<label>Tên <input id="who" placeholder="yen / nhu"></label>
-<button id="mFeet" class="on">1. Chân</button><button id="mCourt">2. Sân</button><button id="mCmp">3. So sánh</button>
-<label class="f">Chọn thư mục frames<input id="dir" type="file" webkitdirectory multiple></label>
-<label class="f">Nạp CSV<input id="imp" type="file" accept=".csv" multiple></label>
-<button id="exp">Tải CSV</button><span id="pos"></span></header>
+<label>Name <input id="who" placeholder="yen / nhu"></label>
+<button id="mFeet" class="on">1. Feet</button><button id="mCourt">2. Court</button><button id="mCmp">3. Compare</button>
+<label class="f">Choose frames folder<input id="dir" type="file" webkitdirectory multiple></label>
+<label class="f">Load CSV<input id="imp" type="file" accept=".csv" multiple></label>
+<button id="exp">Download CSV</button><span id="pos"></span></header>
 <main id="work"><div id="stage"><canvas id="cv"></canvas></div><aside><div id="msg"></div><div id="hFeet">
-<p>Click hai bàn chân <b>người gần</b> trước, hai bàn chân <b>người xa</b> sau. Chân nào trước cũng được. Đủ hai người thì tự sang ảnh kế.</p>
-<p><kbd>Click</kbd> một bàn chân, chỗ đế giày chạm sân<br><kbd>Shift</kbd>+<kbd>Click</kbd> đang bay (airborne)<br><kbd>H</kbd> các bàn chân chưa chấm của người này bị che<br><kbd>Z</kbd> xóa người vừa chấm<br><kbd>←</kbd> <kbd>→</kbd> lùi, tới<br><kbd>N</kbd> ảnh chưa xong kế tiếp<br><kbd>Lăn chuột</kbd> phóng to</p></div>
-<div id="hCourt" class="hide"><p>Chọn giao điểm trên sơ đồ, rồi click đúng chỗ đó trên ảnh. Từ 4 điểm trở lên, lưới xanh phải trùng vạch sân.</p><svg id="map" viewBox="0 0 220 330" width="100%"></svg>
-<p><kbd>C</kbd> chép điểm từ clip trước cùng trận<br><kbd>Z</kbd> xóa điểm đang chọn<br><kbd>←</kbd> <kbd>→</kbd> clip trước, sau<br><kbd>Lăn chuột</kbd> phóng to</p></div></aside></main>
-<div id="cmp" class="hide"><p>Chọn file sân và hai file nhãn của hai người.</p>
-<label class="f">court_points<input id="cC" type="file" accept=".csv"></label> <label class="f">Người A<input id="cA" type="file" accept=".csv"></label> <label class="f">Người B<input id="cB" type="file" accept=".csv"></label><div id="out"></div></div>
+<p>Click both feet of the <b>near player</b> first, then both feet of the <b>far player</b>. Either foot can come first. When both players are done, the next image opens.</p>
+<p><kbd>Click</kbd> one foot, where the sole touches the floor<br><kbd>Shift</kbd>+<kbd>Click</kbd> airborne<br><kbd>H</kbd> the remaining feet of this player are hidden<br><kbd>Z</kbd> remove the last player<br><kbd>←</kbd> <kbd>→</kbd> previous, next<br><kbd>N</kbd> next unfinished image<br><kbd>Scroll</kbd> zoom</p></div>
+<div id="hCourt" class="hide"><p>Pick an intersection on the diagram, then click that spot in the image. From 4 points on, the green grid must match the court lines.</p><svg id="map" viewBox="0 0 220 330" width="100%"></svg>
+<p><kbd>C</kbd> copy the points from the previous clip of the same match<br><kbd>Z</kbd> remove the selected point<br><kbd>←</kbd> <kbd>→</kbd> previous, next clip<br><kbd>Scroll</kbd> zoom</p></div></aside></main>
+<div id="cmp" class="hide"><p>Choose the court file and the label files of two people.</p>
+<label class="f">court_points<input id="cC" type="file" accept=".csv"></label> <label class="f">Person A<input id="cA" type="file" accept=".csv"></label> <label class="f">Person B<input id="cB" type="file" accept=".csv"></label><div id="out"></div></div>
 <script>
 const $=i=>document.getElementById(i),XS=[0,.46,3.05,5.64,6.10],YS=[0,.76,4.72,8.68,12.64,13.40];
 const LINES=[...XS.map((x,i)=>i==2?[[x,0],[x,4.72]]:[[x,0],[x,13.4]]),[[3.05,8.68],[3.05,13.4]],...YS.map(y=>[[0,y],[6.1,y]])];
@@ -31,11 +31,11 @@ const world=p=>[XS[p[1]-1],YS[p[3]-1]];
 let mode='feet',files=[],clips=[],idx=0,cidx=0,sel=null,img=null,view={s:1,x:0,y:0},busy=false,feet={},court={},loadId=0;
 const key=f=>f.video+'|'+f.frame,who=()=>$('who').value.trim().toLowerCase();
 const cur=()=>mode=='feet'?files[idx]:clips[cidx];
-function save(){try{localStorage.setItem('label2_'+who(),JSON.stringify({feet,court}))}catch(e){msg('Không tự lưu được. Tải CSV ngay!')}}
-// Một người trong feet: {f: các bàn chân thấy được [[u,v],...], hid: chân còn lại bị che, air, src}
+function save(){try{localStorage.setItem('label2_'+who(),JSON.stringify({feet,court}))}catch(e){msg('Autosave failed. Download the CSV now!')}}
+// One player in feet: {f: visible feet [[u,v],...], hid: the other foot is hidden, air, src}
 function restore(){let d=JSON.parse(localStorage.getItem('label2_'+who())||'{}');feet=d.feet||{};court=d.court||{}}
 function msg(t){$('msg').textContent=t}
-// Homography pixel -> mét: DLT bình phương tối thiểu, có chuẩn hóa
+// Homography pixels -> metres: normalized least-squares DLT
 function solve(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-10)return null;[A[c],A[p]]=[A[p],A[c]];for(let r=0;r<n;r++)if(r!=c){const k=A[r][c]/A[c][c];for(let j=c;j<=n;j++)A[r][j]-=k*A[c][j]}}return A.map((r,i)=>r[n]/r[i])}
 function norm(P){const m=[0,1].map(k=>P.reduce((a,p)=>a+p[k],0)/P.length),d=P.reduce((a,p)=>a+Math.hypot(p[0]-m[0],p[1]-m[1]),0)/P.length||1;return{m,s:1.4142/d}}
 function homography(src,dst){if(src.length<4)return null;const a=norm(src),b=norm(dst),M=Array.from({length:8},()=>Array(8).fill(0)),v=Array(8).fill(0);
@@ -43,73 +43,73 @@ src.forEach((p,i)=>{const x=(p[0]-a.m[0])*a.s,y=(p[1]-a.m[1])*a.s,X=(dst[i][0]-b
 const h=solve(M,v);if(!h)return null;return p=>{const x=(p[0]-a.m[0])*a.s,y=(p[1]-a.m[1])*a.s,w=h[6]*x+h[7]*y+1;return[(h[0]*x+h[1]*y+h[2])/w/b.s+b.m[0],(h[3]*x+h[4]*y+h[5])/w/b.s+b.m[1]]}}
 function pairs(c){const k=Object.keys(c?.pts||{});return[k.map(world),k.map(p=>c.pts[p])]}
 const toMetre=c=>{const[w,p]=pairs(c);return homography(p,w)},toPixel=c=>{const[w,p]=pairs(c);return homography(w,p)};
-// Hiển thị
+// Display
 const cv=$('cv'),g=cv.getContext('2d');
 function fit(){const r=$('stage').getBoundingClientRect();cv.width=r.width;cv.height=r.height;if(img){const s=Math.min(r.width/img.width,r.height/img.height);view={s,x:(r.width-img.width*s)/2,y:(r.height-img.height*s)/2}}draw()}
 const S=p=>[p[0]*view.s+view.x,p[1]*view.s+view.y];
 function dot(p,c,t){const[x,y]=S(p);g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x-9,y);g.lineTo(x-3,y);g.moveTo(x+3,y);g.lineTo(x+9,y);g.moveTo(x,y-9);g.lineTo(x,y-3);g.moveTo(x,y+3);g.lineTo(x,y+9);g.stroke();g.font='13px system-ui';g.fillStyle=c;g.fillText(t,x+11,y-7)}
 function draw(){g.clearRect(0,0,cv.width,cv.height);const f=cur();if(!img||!f){$('pos').textContent='';return}
 g.imageSmoothingEnabled=view.s<3;g.drawImage(img,view.x,view.y,img.width*view.s,img.height*view.s);
-if(mode=='feet'){const e=feet[key(f)]||{};for(const[r,c,t]of[['near','#ffd166','gần'],['far','#4dd0e1','xa']])e[r]?.f.forEach((p,i)=>dot(p,c,t+' '+(i+1)+(e[r].air?' (bay)':'')));
-$('pos').textContent=`${f.video}, frame ${f.frame} · ảnh ${idx+1}/${files.length} · xong ${files.filter(done).length}`;
-const st=r=>['hai chân bị che','một chân bị che','đủ hai chân'][e[r]?.f.length||0];if(!busy&&!$('msg').dataset.hold)msg(done(f)?`Đã xong ảnh này. Gần: ${st('near')}, xa: ${st('far')}`:'Click bàn chân '+(e[full(e.near)?'far':'near']?.f.length?'còn lại':'thứ nhất')+' của người '+(full(e.near)?'XA':'GẦN'))}
+if(mode=='feet'){const e=feet[key(f)]||{};for(const[r,c,t]of[['near','#ffd166','near'],['far','#4dd0e1','far']])e[r]?.f.forEach((p,i)=>dot(p,c,t+' '+(i+1)+(e[r].air?' (airborne)':'')));
+$('pos').textContent=`${f.video}, frame ${f.frame} · image ${idx+1}/${files.length} · done ${files.filter(done).length}`;
+const st=r=>['both feet hidden','one foot hidden','both feet'][e[r]?.f.length||0];if(!busy&&!$('msg').dataset.hold)msg(done(f)?`This image is done. Near: ${st('near')}, far: ${st('far')}`:'Click the '+(e[full(e.near)?'far':'near']?.f.length?'other':'first')+' foot of the '+(full(e.near)?'FAR':'NEAR')+' player')}
 else{const c=court[f.video],P=c?.pts||{},n=Object.keys(P).length,h=toPixel(c);if(h){g.strokeStyle='#39ff88';g.lineWidth=1;for(const[a,b]of LINES){const p=S(h(a)),q=S(h(b));g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}}
-for(const p in P)dot(P[p],p==sel?'#ff6b6b':'#ffd166',p);$('pos').textContent=`${f.video} · clip ${cidx+1}/${clips.length} · ${n} điểm`;
-if(!$('msg').dataset.hold)msg(sel?`Click ${sel} trên ảnh`:n<6?`Đã có ${n} điểm, cần 6 đến 8. Chọn điểm trên sơ đồ`:'Lưới xanh có trùng vạch sân không?');map()}}
+for(const p in P)dot(P[p],p==sel?'#ff6b6b':'#ffd166',p);$('pos').textContent=`${f.video} · clip ${cidx+1}/${clips.length} · ${n} points`;
+if(!$('msg').dataset.hold)msg(sel?`Click ${sel} in the image`:n<6?`${n} points so far, 6 to 8 needed. Pick a point on the diagram`:'Does the green grid match the court lines?');map()}}
 function map(){const P=court[cur()?.video]?.pts||{},X=x=>30+x*28,Y=y=>22+y*21.5;let s='';for(const[a,b]of LINES)s+=`<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}" stroke="#aab"/>`;
-s+=`<line x1="20" x2="211" y1="${Y(6.7)}" y2="${Y(6.7)}" stroke="#aab" stroke-dasharray="4 3"/><text x="96" y="${Y(6.7)-4}">lưới</text><text x="70" y="9">phía XA</text><text x="70" y="326">phía GẦN</text>`;
+s+=`<line x1="20" x2="211" y1="${Y(6.7)}" y2="${Y(6.7)}" stroke="#aab" stroke-dasharray="4 3"/><text x="96" y="${Y(6.7)-4}">net</text><text x="70" y="9">FAR side</text><text x="70" y="326">NEAR side</text>`;
 YS.forEach((y,j)=>XS.forEach((x,i)=>{const n=`x${i+1}y${j+1}`;s+=`<circle data-p="${n}" cx="${X(x)}" cy="${Y(y)}" r="6" fill="${n==sel?'#ff6b6b':P[n]?'#ffd166':'#2563c9'}"><title>${n}</title></circle>`}));$('map').innerHTML=s}
 $('map').onclick=e=>{const p=e.target.dataset.p;if(p){sel=p;draw()}};
 const full=p=>!!p&&(p.f.length==2||p.hid),done=f=>{const e=feet[key(f)];return full(e?.near)&&full(e?.far)},low=p=>p.f.reduce((a,q)=>a+q[1],0)/p.f.length;
-function show(){const f=cur();delete $('msg').dataset.hold;if(!f){img=null;draw();if(!files.length)msg('Nhập tên, rồi chọn thư mục frames');return}const id=++loadId,i=new Image(),u=URL.createObjectURL(f.file);i.onload=()=>{URL.revokeObjectURL(u);if(id==loadId){img=i;fit()}};i.onerror=()=>msg('Không mở được ảnh '+f.file.name);i.src=u}
+function show(){const f=cur();delete $('msg').dataset.hold;if(!f){img=null;draw();if(!files.length)msg('Enter your name, then choose the frames folder');return}const id=++loadId,i=new Image(),u=URL.createObjectURL(f.file);i.onload=()=>{URL.revokeObjectURL(u);if(id==loadId){img=i;fit()}};i.onerror=()=>msg('Cannot open image '+f.file.name);i.src=u}
 function hold(t){msg(t);$('msg').dataset.hold=1}
 function go(d){if(busy)return;if(mode=='feet')idx=Math.max(0,Math.min(files.length-1,idx+d));else{cidx=Math.max(0,Math.min(clips.length-1,cidx+d));sel=null}show()}
-function put(v,air){const f=cur();if(!f||busy||!img)return;const e=feet[key(f)]??={};delete $('msg').dataset.hold;if(done(f)){hold('Ảnh này đã xong. Bấm Z để chấm lại');return}
+function put(v,air){const f=cur();if(!f||busy||!img)return;const e=feet[key(f)]??={};delete $('msg').dataset.hold;if(done(f)){hold('This image is done. Press Z to label it again');return}
 const s=full(e.near)?'far':'near',p=e[s]??={f:[],hid:false,air:0,src:'manual'};
 if(!v)p.hid=true;else{if(p.f.some(q=>q[0]==v[0]&&q[1]==v[1]))return;p.f.push(v);if(air)p.air=1}
-if(s=='far'&&p.f.length&&e.near.f.length&&low(p)>=low(e.near)){p.f.pop();if(!p.f.length)delete e.far;hold('Người xa phải nằm cao hơn người gần trên ảnh. Click lại người xa, hoặc bấm Z');return}
+if(s=='far'&&p.f.length&&e.near.f.length&&low(p)>=low(e.near)){p.f.pop();if(!p.f.length)delete e.far;hold('The far player must be higher in the image than the near player. Click the far player again, or press Z');return}
 if(full(p))p.f.sort((a,b)=>a[0]-b[0]);
 save();draw();if(done(f)){busy=true;setTimeout(()=>{busy=false;if(idx<files.length-1)go(1);else draw()},250)}}
 let press=null;
 cv.onpointerdown=e=>{press=[e.offsetX,e.offsetY,view.x,view.y,false];cv.setPointerCapture(e.pointerId)};
 cv.onpointermove=e=>{if(!press)return;const dx=e.offsetX-press[0],dy=e.offsetY-press[1];if(press[4]||Math.hypot(dx,dy)>6){press[4]=true;view.x=press[2]+dx;view.y=press[3]+dy;draw()}};
 cv.onpointerup=e=>{const p=press;press=null;if(!p||p[4]||!img)return;const u=Math.round((p[0]-view.x)/view.s*10)/10,v=Math.round((p[1]-view.y)/view.s*10)/10;if(u<0||v<0||u>=img.width||v>=img.height)return;
-if(!who())return hold('Nhập tên trước đã');
+if(!who())return hold('Enter your name first');
 if(mode=='feet')put([u,v],e.shiftKey);else if(sel){const f=cur();const c=court[f.video]??={frame:f.frame,pts:{}};c.pts[sel]=[u,v];sel=null;save();draw()}};
 cv.onwheel=e=>{e.preventDefault();const k=Math.exp(-e.deltaY*.0015),s=Math.max(.1,Math.min(20,view.s*k)),r=s/view.s;view.x=e.offsetX-(e.offsetX-view.x)*r;view.y=e.offsetY-(e.offsetY-view.y)*r;view.s=s;draw()};
 onkeydown=e=>{if(e.target==$('who')||mode=='cmp'||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();if(k=='arrowright')go(1);else if(k=='arrowleft')go(-1);
-else if(k=='h'&&mode=='feet'){if(!who())return hold('Nhập tên trước đã');put(null)}
-else if(k=='n'&&mode=='feet'){const j=files.findIndex((f,i)=>i>idx&&!done(f)),m=j<0?files.findIndex(f=>!done(f)):j;if(m<0)return hold('Đã xong tất cả ảnh');idx=m;show()}
-else if(k=='c'&&mode=='court'){const f=cur(),m=f?.video.replace(/_c\d+$/,''),q=clips.slice(0,cidx).reverse().find(c=>c.video.replace(/_c\d+$/,'')==m&&court[c.video]);if(!who())return hold('Nhập tên trước đã');if(!q)return hold('Chưa có clip trước cùng trận để chép');if(court[f.video])return hold('Clip này đã có điểm sân');court[f.video]={frame:f.frame,pts:structuredClone(court[q.video].pts)};delete $('msg').dataset.hold;save();draw()}
+else if(k=='h'&&mode=='feet'){if(!who())return hold('Enter your name first');put(null)}
+else if(k=='n'&&mode=='feet'){const j=files.findIndex((f,i)=>i>idx&&!done(f)),m=j<0?files.findIndex(f=>!done(f)):j;if(m<0)return hold('All images are done');idx=m;show()}
+else if(k=='c'&&mode=='court'){const f=cur(),m=f?.video.replace(/_c\d+$/,''),q=clips.slice(0,cidx).reverse().find(c=>c.video.replace(/_c\d+$/,'')==m&&court[c.video]);if(!who())return hold('Enter your name first');if(!q)return hold('No earlier clip of the same match to copy from');if(court[f.video])return hold('This clip already has court points');court[f.video]={frame:f.frame,pts:structuredClone(court[q.video].pts)};delete $('msg').dataset.hold;save();draw()}
 else if(k=='z'&&!busy){delete $('msg').dataset.hold;const f=cur();if(!f)return;if(mode=='feet'){const a=feet[key(f)];if(a?.far)delete a.far;else if(a)delete feet[key(f)]}else if(sel&&court[f.video]){delete court[f.video].pts[sel];if(!Object.keys(court[f.video].pts).length)delete court[f.video]}save();draw()}};
 $('dir').onchange=e=>{files=[...e.target.files].map(file=>{const m=file.name.match(/^(.+)_(\d+)\.(jpe?g|png)$/i);return m&&{file,video:m[1],frame:+m[2]}}).filter(Boolean).sort((a,b)=>a.video<b.video?-1:a.video>b.video?1:a.frame-b.frame);
-clips=files.filter((f,i)=>!i||files[i-1].video!=f.video);const j=files.findIndex(f=>!done(f));idx=j<0?0:j;cidx=0;show();if(!files.length)hold('Không thấy ảnh dạng tran01_c01_000150.jpg');e.target.blur()};
+clips=files.filter((f,i)=>!i||files[i-1].video!=f.video);const j=files.findIndex(f=>!done(f));idx=j<0?0:j;cidx=0;show();if(!files.length)hold('No images named like match01_c01_000150.jpg');e.target.blur()};
 $('who').onchange=()=>{restore();if(files.length){const j=files.findIndex(f=>!done(f));idx=j<0?0:j}show()};
 function setMode(m){if(busy)return;mode=m;for(const[b,n]of[['mFeet','feet'],['mCourt','court'],['mCmp','cmp']])$(b).classList.toggle('on',n==m);$('work').classList.toggle('hide',m=='cmp');$('cmp').classList.toggle('hide',m!='cmp');$('hFeet').classList.toggle('hide',m!='feet');$('hCourt').classList.toggle('hide',m!='court');if(m!='cmp'){show();if(m=='court')map()}}
 $('mFeet').onclick=()=>setMode('feet');$('mCourt').onclick=()=>setMode('court');$('mCmp').onclick=()=>setMode('cmp');
 // CSV
 function parse(t){const L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(s=>s.trim()),sep=L[0].includes(';')?';':',',h=L[0].split(sep).map(s=>s.trim());return L.slice(1).map(l=>{const c=l.split(sep);return Object.fromEntries(h.map((k,i)=>[k,(c[i]??'').trim()]))})}
 function addFeet(rows,to){for(const r of rows){const k=r.video+'|'+ +r.frame;(to[k]??={});if(!to[k][r.side]){const f=['1','2'].filter(i=>+r['visible'+i]).map(i=>[+r['u'+i],+r['v'+i]]);to[k][r.side]={f,hid:f.length<2,air:+r.airborne,src:r.source}}}return to}
-const OLD=' là dạng cũ, mỗi người một điểm giữa. Cần file 11 cột có u1, v1, u2, v2';
+const OLD=' has the old format, one midpoint per player. An 11-column file with u1, v1, u2, v2 is needed';
 function addCourt(rows,to){const had=new Set(Object.keys(to));for(const r of rows)if(!had.has(r.video)&&+r.visible){(to[r.video]??={frame:+r.frame,pts:{}}).pts[r.point]=[+r.u,+r.v]}return to}
-$('imp').onchange=async e=>{if(!who()){hold('Nhập tên trước đã');e.target.value='';return}let n=0;for(const f of e.target.files){const r=parse(await f.text());if(!r.length)continue;if('side'in r[0]&&!('u1'in r[0])){hold(f.name+OLD);e.target.value='';save();return}if('side'in r[0])addFeet(r,feet);else if('point'in r[0])addCourt(r,court);else{hold(f.name+' không phải file nhãn');continue}n+=r.length}e.target.value='';save();show();hold(`Đã nạp ${n} dòng. Nhãn đã có sẵn thì giữ nguyên`)};
+$('imp').onchange=async e=>{if(!who()){hold('Enter your name first');e.target.value='';return}let n=0;for(const f of e.target.files){const r=parse(await f.text());if(!r.length)continue;if('side'in r[0]&&!('u1'in r[0])){hold(f.name+OLD);e.target.value='';save();return}if('side'in r[0])addFeet(r,feet);else if('point'in r[0])addCourt(r,court);else{hold(f.name+' is not a label file');continue}n+=r.length}e.target.value='';save();show();hold(`Loaded ${n} rows. Existing labels were kept`)};
 function csvFeet(){const o=['video,frame,side,u1,v1,visible1,u2,v2,visible2,airborne,source'];let part=0;for(const k of Object.keys(feet).sort((a,b)=>{const[p,q]=a.split('|'),[r,s]=b.split('|');return p<r?-1:p>r?1:q-s})){const e=feet[k];if(!full(e.near)||!full(e.far)){part++;continue}for(const s of['near','far']){const p=e[s],[a,b]=[0,1].map(i=>p.f[i]?[...p.f[i],1]:['','',0]);o.push([...k.split('|'),s,...a,...b,p.air,p.src].join(','))}}return[o.join('\n')+'\n',part]}
 function csvCourt(){const o=['video,frame,point,u,v,visible'];for(const v of Object.keys(court).sort())for(const p of Object.keys(court[v].pts).sort())o.push([v,court[v].frame,p,...court[v].pts[p],1].join(','));return o.join('\n')+'\n'}
-$('exp').onclick=()=>{if(mode=='cmp')return;if(!who())return hold('Nhập tên trước đã');let t,part=0;if(mode=='feet')[t,part]=csvFeet();else t=csvCourt();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=(mode=='feet'?'labels_':'court_points_')+who()+'.csv';a.click();hold('Đã tải '+a.download+(part?`. Chưa ghi ${part} ảnh chấm dở`:''))};
-// So sánh. Lệch của một người = bàn chân lệch nhiều hơn. Hai chân gần thẳng hàng dọc thì hai bản có thể xếp ngược nhau, nên thử cả hai cách ghép
+$('exp').onclick=()=>{if(mode=='cmp')return;if(!who())return hold('Enter your name first');let t,part=0;if(mode=='feet')[t,part]=csvFeet();else t=csvCourt();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download=(mode=='feet'?'labels_':'court_points_')+who()+'.csv';a.click();hold('Downloaded '+a.download+(part?`. ${part} unfinished images were not written`:''))};
+// Compare. The gap of a player is that of the foot that is further off. When the feet are almost vertically aligned the two copies may order them differently, so try both pairings
 const pair=(f,a,b)=>Math.min(...[b,[...b].reverse()].map(x=>Math.max(...a.map((p,i)=>f(p,x[i])))));
 const med=a=>{if(!a.length)return null;a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 function compare(A,B,C){const both=Object.keys(A).filter(k=>B[k]),px={near:[],far:[]},mt={near:[],far:[]},diff=[],worst=[],H={};let noCourt=new Set;
 for(const k of both){const v=k.split('|')[0];if(!(v in H))H[v]=toMetre(C[v]);if(!H[v])noCourt.add(v);for(const s of['near','far']){const a=A[k][s],b=B[k][s];if(!a||!b)continue;if(a.f.length!=b.f.length){diff.push([k,s,'visible']);continue}if(!a.f.length)continue;if(a.air!=b.air){diff.push([k,s,'airborne']);continue}
 const D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);px[s].push(pair(D,a.f,b.f));if(H[v]&&!a.air){const d=pair((p,q)=>D(H[v](p),H[v](q)),a.f,b.f);mt[s].push(d);worst.push([k,s,d])}}}
 return{n:both.length,px,mt,diff,worst:worst.sort((a,b)=>b[2]-a[2]).slice(0,10),noCourt:[...noCourt]}}
-async function runCmp(){const f=i=>$(i).files[0];if(!f('cA')||!f('cB')||!f('cC'))return;const[C,A,B]=await Promise.all(['cC','cA','cB'].map(async i=>parse(await f(i).text())));if([A,B].some(x=>x.length&&!('u1'in x[0])))return void($('out').textContent='Có file'+OLD);const r=compare(addFeet(A,{}),addFeet(B,{}),addCourt(C,{}));
-const n=(x,d,u)=>x==null?'chưa có':x.toFixed(d)+u,out=$('out');out.textContent='';const add=(t,s)=>{const e=document.createElement(t);e.textContent=s;out.append(e);return e};
+async function runCmp(){const f=i=>$(i).files[0];if(!f('cA')||!f('cB')||!f('cC'))return;const[C,A,B]=await Promise.all(['cC','cA','cB'].map(async i=>parse(await f(i).text())));if([A,B].some(x=>x.length&&!('u1'in x[0])))return void($('out').textContent='One file'+OLD);const r=compare(addFeet(A,{}),addFeet(B,{}),addCourt(C,{}));
+const n=(x,d,u)=>x==null?'none yet':x.toFixed(d)+u,out=$('out');out.textContent='';const add=(t,s)=>{const e=document.createElement(t);e.textContent=s;out.append(e);return e};
 const tab=rows=>{const t=add('table','');rows.forEach((r,i)=>{const tr=t.insertRow();r.forEach(c=>{const d=document.createElement(i?'td':'th');d.textContent=c;tr.append(d)})})};
-add('h3',`${r.n} ảnh cả hai cùng chấm`);tab([['','Lệch trung vị (pixel)','Lệch trung vị (mét)','Lệch lớn nhất (mét)'],...['near','far'].map(s=>[s=='near'?'Gần':'Xa',n(med(r.px[s]),1,''),n(med(r.mt[s]),2,''),n(r.mt[s].length?Math.max(...r.mt[s]):null,2,'')])]);
-if(r.noCourt.length)add('p','Chưa có đủ điểm sân cho: '+r.noCourt.join(', '));
-add('h3',`Khác nhau về cờ: ${r.diff.length}`);if(r.diff.length)tab([['Ảnh','Người','Cờ'],...r.diff.map(d=>[d[0].replace('|',', frame '),d[1],d[2]])]);
-add('h3','10 người lệch nhiều nhất');tab([['Ảnh','Người','Mét'],...r.worst.map(d=>[d[0].replace('|',', frame '),d[1],d[2].toFixed(2)])])}
+add('h3',`${r.n} images labeled by both people`);tab([['','Median gap (pixels)','Median gap (metres)','Largest gap (metres)'],...['near','far'].map(s=>[s=='near'?'Near':'Far',n(med(r.px[s]),1,''),n(med(r.mt[s]),2,''),n(r.mt[s].length?Math.max(...r.mt[s]):null,2,'')])]);
+if(r.noCourt.length)add('p','Not enough court points for: '+r.noCourt.join(', '));
+add('h3',`Different flags: ${r.diff.length}`);if(r.diff.length)tab([['Image','Player','Flag'],...r.diff.map(d=>[d[0].replace('|',', frame '),d[1],d[2]])]);
+add('h3','10 largest gaps');tab([['Image','Player','Metres'],...r.worst.map(d=>[d[0].replace('|',', frame '),d[1],d[2].toFixed(2)])])}
 for(const i of['cA','cB','cC'])$(i).onchange=e=>{e.target.parentElement.firstChild.textContent=e.target.files[0]?.name||i;runCmp()};
 addEventListener('resize',fit);show();
 </script></body></html>

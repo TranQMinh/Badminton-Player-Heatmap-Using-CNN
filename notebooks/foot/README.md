@@ -1,15 +1,15 @@
-# Notebook tìm chân (FootNet)
+# Foot notebooks (FootNet)
 
-Vào: ảnh. Ra: hai bàn chân của người gần (near) và người xa (far), tức 2 người × 2 bàn chân × (u, v) = 8 số. Nhãn: `data/labels.csv`, ý nghĩa từng cột ở [data/README.md](../../data/README.md).
+Input: an image. Output: both feet of the near and the far player, so 2 players × 2 feet × (u, v) = 8 numbers. Labels: `data/labels.csv`; the columns are explained in [data/README.md](../../data/README.md).
 
-Chân 1 là chân bên trái trên ảnh. Riêng người chỉ thấy một bàn chân (hiện có 4 dòng), chân đó luôn ghi ở chỗ chân 1 dù nó nằm bên nào. Cách đơn giản nhất là không tính loss cho các dòng này.
+Foot 1 is the left foot in the image. When only one foot of a player is visible (39 rows at the moment), it is always stored as foot 1, whichever side it is on. In 8 more rows no foot is visible. The simplest choice is to leave these rows out of the loss.
 
-Tạo notebook mới: chép `notebooks/mau_notebook.ipynb` vào đây, đặt tên `<tên>_<số>_<việc>.ipynb`, ví dụ `minh_01_baseline_cnn.ipynb`. Mỗi người tự đếm số của mình.
+To start a new notebook, copy `notebooks/template_notebook.ipynb` here and name it `<name>_<number>_<task>.ipynb`, for example `minh_01_baseline_cnn.ipynb`. Everyone counts their own numbers.
 
-## Bảng kết quả
+## Results
 
-Sai số trung bình trên tập val, pixel trên ảnh 512×288. Sai số tính trên từng bàn chân, không phải điểm giữa. Thử không tốt cũng ghi, vì báo cáo cần cả phần đó.
+Mean error on the val set, in pixels on a 512×288 image. The error is measured per foot, not at the midpoint. Failed attempts are listed too, because the report needs them.
 
-| Notebook | Người | Data | Sai số val (px) | Nhận xét |
+| Notebook | Author | Data | Val error (px) | Notes |
 |---|---|---|---|---|
-| Mốc: luôn đoán vị trí trung bình | | goc_v1 | 36,9 | near 40,2, far 33,7. Model phải thấp hơn số này |
+| To beat: always predict the mean position | | original_v1 | 36.7 | near 39.8, far 33.4. A model must be below this |

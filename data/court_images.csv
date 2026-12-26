@@ -1,6 +1,6 @@
 video,frame,image,width,height,note
-badminton_1,0,court_roboflow/CourtBadmintion.v8i.coco/train/badminton_-1-_png_jpg.rf.5e414c273606aa90a81467b703062839.jpg,1306,736,ảnh chụp lẻ không có số frame nên ghi 0
-badminton_14,0,court_roboflow/CourtBadmintion.v8i.coco/train/badminton_-14-_png_jpg.rf.97c3a95929e0ff6f99b698e5ece13b9a.jpg,1304,734,ảnh chụp lẻ không có số frame nên ghi 0
+badminton_1,0,court_roboflow/CourtBadmintion.v8i.coco/train/badminton_-1-_png_jpg.rf.5e414c273606aa90a81467b703062839.jpg,1306,736,"single screenshot without a frame number, so 0 is used"
+badminton_14,0,court_roboflow/CourtBadmintion.v8i.coco/train/badminton_-14-_png_jpg.rf.97c3a95929e0ff6f99b698e5ece13b9a.jpg,1304,734,"single screenshot without a frame number, so 0 is used"
 match_02,1787,court_roboflow/CourtBadmintion.v8i.coco/train/match_02_01787_jpg.rf.c624452ea3819463be550d48f774dbcb.jpg,1280,720,
 match_02,2550,court_roboflow/CourtBadmintion.v8i.coco/train/match_02_02550_jpg.rf.c2969499f6945bdbfd8c315e16f04175.jpg,1280,720,
 match_02,5770,court_roboflow/CourtBadmintion.v8i.coco/train/match_02_05770_jpg.rf.b83313847b6a7fc6c7ddbad049b7897f.jpg,1280,720,
@@ -297,17 +297,17 @@ match_43,27121,court_roboflow/CourtBadmintion.v8i.coco/train/match_43_27121_jpg.
 match_43,32252,court_roboflow/CourtBadmintion.v8i.coco/train/match_43_32252_jpg.rf.713aca9c77f21ee3136ed5a9c67c1c83.jpg,1920,1080,
 match_43,33718,court_roboflow/CourtBadmintion.v8i.coco/train/match_43_33718_jpg.rf.e711342d7b763d6582a051bc174a0e45.jpg,1920,1080,
 match_44,364,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_00364_jpg.rf.0da8b7ecbdaab51361714a6230b6a311.jpg,1920,1080,
-match_44,819,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_00819_jpg.rf.ca0fb7f5a13da571bac2c73ccdb48418.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_00819_jpg.rf.38f9dee09dd1c6d566fcc7b16ff1d537.jpg
-match_44,1547,court_roboflow/CourtBadmintion.v8i.coco/train/match_79_01547_jpg.rf.504a7f31bd425c04bd97d77c55b430c7.jpg,1920,1080,tên gốc match_79 nhưng cùng video với match_44
-match_44,2002,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02002_jpg.rf.570d2fa0982efc6169df2273d3a4279b.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_02002_jpg.rf.223840c2d56a44eb3e274188f4057c1b.jpg
-match_44,2366,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02366_jpg.rf.99d2108618e892a1047f9a3a29454e20.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_02366_jpg.rf.d17f99a63c1b5a1a4d3baec402bf9ad1.jpg
+match_44,819,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_00819_jpg.rf.ca0fb7f5a13da571bac2c73ccdb48418.jpg,1920,1080,frame labeled twice: dropped match_79_00819_jpg.rf.38f9dee09dd1c6d566fcc7b16ff1d537.jpg
+match_44,1547,court_roboflow/CourtBadmintion.v8i.coco/train/match_79_01547_jpg.rf.504a7f31bd425c04bd97d77c55b430c7.jpg,1920,1080,originally named match_79 but same video as match_44
+match_44,2002,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02002_jpg.rf.570d2fa0982efc6169df2273d3a4279b.jpg,1920,1080,frame labeled twice: dropped match_79_02002_jpg.rf.223840c2d56a44eb3e274188f4057c1b.jpg
+match_44,2366,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02366_jpg.rf.99d2108618e892a1047f9a3a29454e20.jpg,1920,1080,frame labeled twice: dropped match_79_02366_jpg.rf.d17f99a63c1b5a1a4d3baec402bf9ad1.jpg
 match_44,2548,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02548_jpg.rf.fa300334fc099c7d57909a3729b5c272.jpg,1920,1080,
-match_44,2730,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02730_jpg.rf.2d92d19a267909fac10f24e2bc14a36f.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_02730_jpg.rf.cc27cf78d132049cb3edbb4671dbe93c.jpg
-match_44,2912,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02912_jpg.rf.c6e96086ddddb02b1543052240191152.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_02912_jpg.rf.60eda3a1396783b70e82b6c983d3b375.jpg
-match_44,3185,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_03185_jpg.rf.de3b388822ecadb601f53167c871c0d4.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_03185_jpg.rf.968456a344dc5d82a6e7a15b9d644229.jpg
+match_44,2730,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02730_jpg.rf.2d92d19a267909fac10f24e2bc14a36f.jpg,1920,1080,frame labeled twice: dropped match_79_02730_jpg.rf.cc27cf78d132049cb3edbb4671dbe93c.jpg
+match_44,2912,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_02912_jpg.rf.c6e96086ddddb02b1543052240191152.jpg,1920,1080,frame labeled twice: dropped match_79_02912_jpg.rf.60eda3a1396783b70e82b6c983d3b375.jpg
+match_44,3185,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_03185_jpg.rf.de3b388822ecadb601f53167c871c0d4.jpg,1920,1080,frame labeled twice: dropped match_79_03185_jpg.rf.968456a344dc5d82a6e7a15b9d644229.jpg
 match_44,3276,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_03276_jpg.rf.b335196bca9a79ac5377b338f33552f7.jpg,1920,1080,
-match_44,3913,court_roboflow/CourtBadmintion.v8i.coco/train/match_79_03913_jpg.rf.096e7a65eceb836e30f17797a6e7da63.jpg,1920,1080,tên gốc match_79 nhưng cùng video với match_44
-match_44,4186,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_04186_jpg.rf.722aac44e217079f1957fb3f5dc1a8f0.jpg,1920,1080,khung hình được label 2 lần: bỏ match_79_04186_jpg.rf.6b1e3d646eb13a5006f27746bb5b360e.jpg
+match_44,3913,court_roboflow/CourtBadmintion.v8i.coco/train/match_79_03913_jpg.rf.096e7a65eceb836e30f17797a6e7da63.jpg,1920,1080,originally named match_79 but same video as match_44
+match_44,4186,court_roboflow/CourtBadmintion.v8i.coco/train/match_44_04186_jpg.rf.722aac44e217079f1957fb3f5dc1a8f0.jpg,1920,1080,frame labeled twice: dropped match_79_04186_jpg.rf.6b1e3d646eb13a5006f27746bb5b360e.jpg
 match_45,1035,court_roboflow/CourtBadmintion.v8i.coco/train/match_45_01035_jpg.rf.a9238c80c012512325786a036bafea17.jpg,1920,1080,
 match_45,6210,court_roboflow/CourtBadmintion.v8i.coco/train/match_45_06210_jpg.rf.63a339bf6fe02276ce5d47aaa7c508f7.jpg,1920,1080,
 match_45,11385,court_roboflow/CourtBadmintion.v8i.coco/train/match_45_11385_jpg.rf.c02ac18378fca3c2ac426680668dcfde.jpg,1920,1080,
@@ -758,7 +758,7 @@ match_112,2893,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_002893_jp
 match_112,3830,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_003830_jpg.rf.8254b008f9d2b12075c296b1c77fa656.jpg,1280,720,
 match_112,3852,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_003852_jpg.rf.0912bf73562c2613f2b813166b8a9c74.jpg,1280,720,
 match_112,4093,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_004093_jpg.rf.5e509d5e83929b516d3c5eb1ab7cf21c.jpg,1280,720,
-match_112,5659,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_005659_jpg.rf.333018bc9b6f6d474679c1a0b71e9870.jpg,1280,720,khung hình được label 2 lần: bỏ match_112_005659_jpg.rf.4747b58a349cc0876b04be3deb1e1f99.jpg
+match_112,5659,court_roboflow/CourtBadmintion.v8i.coco/train/match_112_005659_jpg.rf.333018bc9b6f6d474679c1a0b71e9870.jpg,1280,720,frame labeled twice: dropped match_112_005659_jpg.rf.4747b58a349cc0876b04be3deb1e1f99.jpg
 match_116,1694,court_roboflow/CourtBadmintion.v8i.coco/train/match_116_01694_jpg.rf.e21100588b901c104474a3868091b872.jpg,1920,1080,
 match_116,2002,court_roboflow/CourtBadmintion.v8i.coco/train/match_116_02002_jpg.rf.2ac12306a9cdfd8d93dbfe8191ef028c.jpg,1920,1080,
 match_116,3234,court_roboflow/CourtBadmintion.v8i.coco/train/match_116_03234_jpg.rf.2c56ad210c1aaaacbb3779d6838f5b00.jpg,1920,1080,
@@ -1395,7 +1395,7 @@ other_01,14125,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_14125_jpg.
 other_01,15255,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_15255_jpg.rf.7d63bc957b23b9e2fe4a4eb243406284.jpg,1920,1080,
 other_01,16385,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_16385_jpg.rf.4f62efb186dc3018ce69c88e44988588.jpg,1920,1080,
 other_01,20905,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_20905_jpg.rf.c5dbfe8c69b11435635543123a7b1e99.jpg,1920,1080,
-other_01,22035,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_22035_jpg.rf.1d2a38f2ec6b62c00fd41415c19b1bf6.jpg,1920,1080,nhãn gốc ngược trái/phải: đã đổi tên x1 với x5 và x2 với x4
+other_01,22035,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_22035_jpg.rf.1d2a38f2ec6b62c00fd41415c19b1bf6.jpg,1920,1080,original labels had left and right reversed: renamed x1 with x5 and x2 with x4
 other_01,24295,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_24295_jpg.rf.dcb7d173b4d3d70848b9e8527c884927.jpg,1920,1080,
 other_01,24860,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_24860_jpg.rf.0be85e129aa51bceeebf6e3cf0a02c86.jpg,1920,1080,
 other_01,25990,court_roboflow/CourtBadmintion.v8i.coco/train/other_01_25990_jpg.rf.cc4fc7d5530200615691e2a5e77c5b07.jpg,1920,1080,

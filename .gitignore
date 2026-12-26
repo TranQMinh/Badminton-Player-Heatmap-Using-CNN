@@ -1,8 +1,8 @@
-# Data nặng: để trên Drive, không đưa lên GitHub
+# Large data: kept on Drive, not on GitHub
 data/raw/
 data/court_roboflow/
 data/aug/
-data/dang_lam/
+data/wip/
 data/autolabel_pose.jsonl
 tools/label_kit/raw/
 tools/label_kit/clips/
@@ -13,7 +13,7 @@ tools/label_kit/frames/
 *.mkv
 *.webm
 
-# Kết quả train. Chỉ model cuối cùng trong weights/ được commit
+# Training results. Only the final models in weights/ are committed
 runs/
 *.pt
 *.pth
@@ -27,7 +27,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Khóa bí mật và file của máy
+# Secrets and machine files
 .env
 .DS_Store
 Thumbs.db

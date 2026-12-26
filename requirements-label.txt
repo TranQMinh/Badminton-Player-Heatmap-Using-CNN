@@ -1,6 +1,7 @@
-# Chỉ để gán nhãn trong tools/. src/, run.py và notebooks/ không được import YOLO.
-# cat_clip.py còn cần ffmpeg cài trên máy.
+# Only for labeling in tools/. src/, run.py and notebooks/ must not import YOLO.
+# cut_clips.py also needs ffmpeg installed on the computer.
 ultralytics
+mediapipe
 opencv-python
 numpy
 yt-dlp

@@ -1,7 +1,0 @@
-# Only for labeling in tools/. src/, run.py and notebooks/ must not import YOLO.
-# cut_clips.py also needs ffmpeg installed on the computer.
-ultralytics
-mediapipe
-opencv-python
-numpy
-yt-dlp
