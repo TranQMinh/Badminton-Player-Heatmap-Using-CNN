@@ -1,14 +1,90 @@
-"""Cộng thời gian VĐV đứng ở từng ô sân (không đếm số mẫu) rồi vẽ heatmap.
+"""Adds up the seconds each player spends on every part of the court, and draws the heatmap.
 
-Luôn cộng cho cả hai người, mỗi người một bảng riêng. Lựa chọn "Bên ta", "Bên địch", "Cả 2"
-chỉ quyết định bảng nào được vẽ, nên đổi lựa chọn giữa chừng không mất dữ liệu.
-"Bên ta" là người đứng gần camera (near), "Bên địch" là người ở xa (far).
-Nền có màu của sân trong video: lấy median (giá trị đứng giữa) màu các pixel trong sân. Vạch sân màu trắng.
-
-Các trường hợp phải xử lý được:
-    - Điểm nằm ngoài sân 6,10 x 13,40 m: VĐV được bước ra ngoài biên, nên chừa lề quanh sân.
-    - Chưa có dữ liệu nào: vẽ sân trống, không chia cho 0.
-    - Sân màu xanh dương: vùng ít điểm cũng xanh dương, cần viền sáng để không chìm vào nền.
+Seconds, not frames: a computer that skips frames still gives the right picture.
+Both players are always added, each in their own table. The choice "Our side", "Opponent" or "Both"
+only decides what is drawn, so changing it while the video runs loses nothing.
 """
+import cv2
+import numpy as np
 
-# TODO: nhóm viết
+from src.court import LENGTH, LINES, NET, WIDTH
+
+CELL = 0.1            # metres
+MARGIN = 1.5          # metres around the court, because players step outside the lines
+BLUR = 0.30           # metres; spreads each position, similar to the size of a step
+SHAPE = (round((LENGTH + 2 * MARGIN) / CELL), round((WIDTH + 2 * MARGIN) / CELL))
+
+VIEWS = {"Our side": ("near",), "Opponent": ("far",), "Both": ("near", "far")}
+# x from, x to, y from, y to: the part of the court that each view shows, in metres
+AREA = {"Our side": (-0.6, 6.7, 6.4, 14.3), "Opponent": (-0.6, 6.7, -0.9, 7.0), "Both": (-0.6, 6.7, -0.9, 14.3)}
+
+# Little to much time: blue, green, yellow, brown (BGR)
+COLORS = np.array([(160, 135, 45), (145, 185, 55), (50, 180, 165), (50, 90, 160)], float)
+STOPS = [0, 0.33, 0.66, 1]
+LOWEST = 0.06         # below this share of the maximum only the court is shown
+
+
+class Heatmap:
+    def __init__(self):
+        self.seconds = {"near": np.zeros(SHAPE, np.float32), "far": np.zeros(SHAPE, np.float32)}
+
+    def add(self, side, position, seconds):
+        column = int((position[0] + MARGIN) / CELL)
+        row = int((position[1] + MARGIN) / CELL)
+        if 0 <= row < SHAPE[0] and 0 <= column < SHAPE[1]:
+            self.seconds[side][row, column] += seconds
+
+    def copy(self):
+        """A snapshot that the window can draw while the next frame is being processed."""
+        other = Heatmap()
+        other.seconds = {side: table.copy() for side, table in self.seconds.items()}
+        return other
+
+
+def court_xy(point, view, scale):
+    """Metres to pixels in the drawing."""
+    x0, _, y0, _ = AREA[view]
+    return round((point[0] - x0) * scale), round((point[1] - y0) * scale)
+
+
+def draw(heatmap=None, view="Our side", scale=48, court_color=None, players=None):
+    """Draw the heatmap as a BGR image. Without a court color: an empty white court with black lines."""
+    x0, x1, y0, y1 = AREA[view]
+    width, height = round((x1 - x0) * scale), round((y1 - y0) * scale)
+    empty = court_color is None
+    image = np.full((height, width, 3), 255 if empty else court_color, np.uint8)
+    line_color = (0, 0, 0) if empty else (255, 255, 255)
+    thick = 1 if scale < 60 else 2
+
+    if heatmap is not None:
+        total = sum(heatmap.seconds[side] for side in VIEWS[view])
+        total = cv2.GaussianBlur(total, (0, 0), BLUR / CELL)
+        if total.max() > 0:                      # nothing yet: keep the empty court, never divide by 0
+            # Pixel (column, row) of the drawing -> cell of the table
+            to_table = np.float32([[1 / scale / CELL, 0, (x0 + MARGIN) / CELL - 0.5],
+                                   [0, 1 / scale / CELL, (y0 + MARGIN) / CELL - 0.5]])
+            level = cv2.warpAffine(total / total.max(), to_table, (width, height),
+                                   flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+            warm = np.stack([np.interp(level, STOPS, COLORS[:, c]) for c in range(3)], axis=2)
+            shown = (level > LOWEST).astype(np.uint8)
+            image[shown == 1] = warm[shown == 1]
+            # A light edge, so that blue areas can be seen on a blue court
+            edge, _ = cv2.findContours(shown, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
+            cv2.drawContours(image, edge, -1, (215, 205, 190), 1, cv2.LINE_AA)
+
+    for a, b in LINES:
+        cv2.line(image, court_xy(a, view, scale), court_xy(b, view, scale), line_color, thick, cv2.LINE_AA)
+    left, net = court_xy((-0.3, NET), view, scale)
+    right, _ = court_xy((WIDTH + 0.3, NET), view, scale)
+    for x in range(left, right, 12):
+        cv2.line(image, (x, net), (min(x + 7, right), net), line_color, thick)
+
+    for side in VIEWS[view]:
+        if players and players.get(side) is not None:
+            draw_dot(image, court_xy(players[side], view, scale))
+    return image
+
+
+def draw_dot(image, center, radius=6):
+    cv2.circle(image, center, radius + 2, (255, 255, 255), -1, cv2.LINE_AA)
+    cv2.circle(image, center, radius, (0, 0, 255), -1, cv2.LINE_AA)
