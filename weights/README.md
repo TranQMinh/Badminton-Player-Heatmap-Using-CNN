@@ -1,12 +1,12 @@
-# Model đã train
+# Trained models
 
-Chỉ để hai file cuối cùng: `courtnet.pt` và `footnet.pt`. Các bản thử nằm trên Drive, folder `runs/`.
+Only the two final files belong here: `courtnet.pt` and `footnet.pt`. Trial versions stay on Drive, in the `runs/` folder.
 
-Mỗi lần commit lại file `.pt`, git giữ cả bản cũ lẫn bản mới, nên chỉ commit khi đã chọn xong.
+Every time a `.pt` file is committed again, git keeps both the old and the new version, so commit only after the final choice.
 
-| File | Từ notebook | Sai số val (px) | Phiên bản data | Ngày |
+| File | From notebook | Val error (px) | Data version | Date |
 |---|---|---|---|---|
 | `courtnet.pt` | | | | |
 | `footnet.pt` | | | | |
 
-Lưu bằng `torch.save(model.state_dict(), ...)` và đọc bằng `torch.load(..., map_location="cpu", weights_only=True)` để mở được trên máy không có GPU.
+A checkpoint is a dictionary with `model`, `size`, `y_mean`, `y_std` and, for other layer sizes, `config`. The format is described in [docs/program.md](../docs/program.md). Load it with `torch.load(..., map_location="cpu", weights_only=True)`, so the file also opens on a computer without a GPU.

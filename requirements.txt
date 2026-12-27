@@ -1,4 +1,4 @@
-# Thư viện để train và chạy. KHÔNG thêm YOLO, Mediapipe hay model có sẵn vào đây.
+# Libraries for training and running. Do NOT add YOLO, MediaPipe or any ready-made model here.
 torch
 opencv-python
 numpy

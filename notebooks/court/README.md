@@ -1,13 +1,14 @@
-# Notebook tìm sân (CourtNet)
+# Court notebooks (CourtNet)
 
-Vào: ảnh. Ra: 20 giao điểm vạch sân. Nhãn: `data/court_points.csv`.
+Input: an image. Output: 20 court line intersections. Labels: `data/court_points.csv`.
 
-Tạo notebook mới: chép `notebooks/mau_notebook.ipynb` vào đây, đặt tên `<tên>_<số>_<việc>.ipynb`, ví dụ `minh_01_baseline_cnn.ipynb`. Mỗi người tự đếm số của mình.
+To start a new notebook, copy `notebooks/template_notebook.ipynb` here and name it `<name>_<number>_<task>.ipynb`, for example `minh_01_baseline_cnn.ipynb`. Everyone counts their own numbers.
 
-## Bảng kết quả
+## Results
 
-Sai số trung bình trên tập val, pixel trên ảnh 512×288. Thử không tốt cũng ghi, vì báo cáo cần cả phần đó.
+Mean error on the val set, in pixels on a 512×288 image. Failed attempts are listed too, because the report needs them.
 
-| Notebook | Người | Data | Sai số val (px) | Nhận xét |
+| Notebook | Author | Data | Val error (px) | Notes |
 |---|---|---|---|---|
-| Mốc: luôn đoán vị trí trung bình | | goc_v1 | 17,4 | Model phải thấp hơn số này |
+| To beat: always predict the mean position | | original_v1 | 17.4 | A model must be below this |
+| `minh_01_baseline_cnn` | Written and run by Claude | original_v1 | 7.6 | 20 epochs, train error 1.0: overfitting. On the court: mean 0.66 m, near half 0.29 m, far half 1.03 m. Weakest on rare camera angles and court colors |
