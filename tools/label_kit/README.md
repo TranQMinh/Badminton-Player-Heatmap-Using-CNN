@@ -1,18 +1,18 @@
-# Lấy ảnh từ video và chấm điểm
+# Get images from a video and label them
 
-Cần cài ffmpeg và `pip install -r requirements-label.txt`.
+Needs ffmpeg and `pip install -r requirements-label.txt`.
 
-1. Điền `cuts.csv`, mỗi pha cầu một dòng. Xem ví dụ trong `mau/cuts_vi_du.csv`.
+1. Fill in `cuts.csv`, one row per rally. See the example in `examples/cuts_example.csv`.
 
-| Cột | Ghi gì |
+| Column | What to write |
 |---|---|
-| match | Tên trận, chỉ chữ không dấu và số, ví dụ `tran01` |
-| link | Link video hoặc đường dẫn file trên máy |
-| start, end | Lúc bắt đầu và kết thúc pha cầu, dạng phút:giây, ví dụ `1:05` |
-| court_color | Màu sân |
-| split | `train`, `val` hoặc `test`. Một trận chỉ thuộc một tập |
+| match | Match name, only plain letters and digits, for example `match01` |
+| link | Video link, or the path of a file on your computer |
+| start, end | Start and end of the rally as minutes:seconds, for example `1:05` |
+| court_color | Color of the court |
+| split | `train`, `val` or `test`. One match belongs to one split only |
 
-2. Trong thư mục này, chạy `python cat_clip.py cuts.csv`. Ảnh nằm trong `frames/`.
-3. Mở `label.html` bằng Chrome, chọn thư mục `frames`, chấm sân và chân (mỗi bàn chân một điểm) rồi bấm Tải CSV.
+2. In this folder, run `python cut_clips.py cuts.csv`. The images are written to `frames/`.
+3. Open `label.html` in Chrome, choose the `frames` folder, label the court and the feet (one point per foot), then click Download CSV.
 
-Chỉ lấy đoạn máy quay đứng yên phía sau sân, đánh đơn. Video và ảnh không được commit.
+Use only singles rallies filmed by a fixed camera behind the court. Do not commit videos or images.

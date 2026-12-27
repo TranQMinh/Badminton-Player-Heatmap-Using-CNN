@@ -1,7 +1,0 @@
-video,frame,side,u1,v1,visible1,u2,v2,visible2,airborne,source
-tran01_c01,0,near,826.4,801.2,1,881.4,786.8,1,0,manual
-tran01_c01,0,far,1002.1,455.9,1,1031.3,451.5,1,0,manual
-tran01_c01,15,near,874.6,786.8,1,929.6,801.2,1,0,manual
-tran01_c01,15,far,,,0,,,0,0,manual
-tran01_c01,30,near,950.4,794,1,,,0,0,manual
-tran01_c01,30,far,939.2,451.5,1,968.2,455.9,1,1,manual

@@ -1,16 +1,16 @@
-"""Cắt clip và tách ảnh từ cuts.csv. Biên soạn cho: Trần Quang Minh - Meloncheo
+"""Cut clips and extract images from cuts.csv. Prepared for: Trần Quang Minh - Meloncheo
 
-Chạy:  python cat_clip.py cuts.csv
-Ra:    raw/     video gốc tải về
-       clips/   mỗi pha cầu một clip
-       frames/  ảnh để label, tên <clip>_<số frame>.jpg
-       videos.csv, splits.csv
+Run:     python cut_clips.py cuts.csv
+Output:  raw/     downloaded source videos
+         clips/   one clip per rally
+         frames/  images to label, named <clip>_<frame number>.jpg
+         videos.csv, splits.csv
 """
 import csv, shutil, subprocess, sys
 from collections import Counter
 from pathlib import Path
 
-STEP = 15          # lấy 1 ảnh mỗi 15 frame (video 30 FPS: 2 ảnh mỗi giây)
+STEP = 15          # take 1 image every 15 frames (30 FPS video: 2 images per second)
 MAX_HEIGHT = 1080
 SPLITS = {"train", "val", "test"}
 
@@ -34,21 +34,21 @@ def read_cuts(path):
     for i, r in enumerate(rows, 2):
         missing = [c for c in ("match", "link", "start", "end", "court_color", "split") if not r.get(c)]
         if missing:
-            errors.append(f"dòng {i}: thiếu {', '.join(missing)}")
+            errors.append(f"line {i}: missing {', '.join(missing)}")
             continue
         if not (r["match"].isascii() and r["match"].isalnum()):
-            errors.append(f"dòng {i}: match chỉ gồm chữ không dấu và số, ví dụ tran01")
+            errors.append(f"line {i}: match may only use plain letters and digits, for example match01")
         if r["split"] not in SPLITS:
-            errors.append(f"dòng {i}: split phải là train, val hoặc test")
+            errors.append(f"line {i}: split must be train, val or test")
         if split_of.setdefault(r["match"], r["split"]) != r["split"]:
-            errors.append(f"dòng {i}: trận {r['match']} nằm ở hai split khác nhau")
+            errors.append(f"line {i}: match {r['match']} is in two different splits")
         try:
             if seconds(r["end"]) <= seconds(r["start"]):
-                errors.append(f"dòng {i}: end phải lớn hơn start")
+                errors.append(f"line {i}: end must be after start")
         except ValueError:
-            errors.append(f"dòng {i}: start/end phải có dạng phút:giây, ví dụ 1:05")
+            errors.append(f"line {i}: start/end must look like minutes:seconds, for example 1:05")
     if errors:
-        sys.exit("cuts.csv có lỗi, chưa cắt gì:\n  " + "\n  ".join(errors))
+        sys.exit("cuts.csv has errors, nothing was cut:\n  " + "\n  ".join(errors))
     return rows
 
 
@@ -94,7 +94,7 @@ def main():
     rows = read_cuts(sys.argv[1] if len(sys.argv) > 1 else "cuts.csv")
     for tool in ("ffmpeg", "ffprobe"):
         if not shutil.which(tool):
-            sys.exit(f"Chưa cài {tool}. Xem mục cài đặt trong hướng dẫn.")
+            sys.exit(f"{tool} is not installed. See docs/data_workflow.md, section 6.")
     for d in ("raw", "clips", "frames"):
         Path(d).mkdir(exist_ok=True)
     count, links, videos, splits = Counter(), {}, [], []
@@ -116,13 +116,13 @@ def main():
         extract(clip, name)
         w, h, fps = probe(clip)
         if abs(w / h - 16 / 9) > 0.02:
-            print(f"  CHÚ Ý {name}: khung {w}x{h} không phải 16:9")
+            print(f"  NOTE {name}: frame size {w}x{h} is not 16:9")
         videos.append([name, match, r["link"], r["court_color"], fps, w, h])
         splits.append([name, r["split"]])
-        print(f"{name}: {len(list(Path('frames').glob(name + '_*.jpg')))} ảnh, {w}x{h}, {fps} FPS, {r['split']}")
+        print(f"{name}: {len(list(Path('frames').glob(name + '_*.jpg')))} images, {w}x{h}, {fps} FPS, {r['split']}")
     write_csv("videos.csv", ["video", "match", "link", "court_color", "fps", "width", "height"], videos)
     write_csv("splits.csv", ["video", "split"], splits)
-    print("Xong. Mở label.html và chọn thư mục frames.")
+    print("Done. Open label.html and choose the frames folder.")
 
 
 if __name__ == "__main__":

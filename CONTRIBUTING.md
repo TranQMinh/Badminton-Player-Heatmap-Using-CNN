@@ -1,35 +1,40 @@
-# Cách nhóm làm việc
+# How we work
 
-Biên soạn cho: **Trần Quang Minh – Meloncheo**
+Prepared for: **Trần Quang Minh – Meloncheo**
 
-## Quy tắc
+## Rules
 
-- Làm data (`tools/`): dùng công cụ nào cũng được, kể cả model pretrained (đã có người train sẵn) như YOLO, Mediapipe.
-- Model và chương trình (`notebooks/`, `src/`, `run.py`): train từ đầu, không dùng pretrained.
-- Mỗi việc một branch và một pull request, người khác xem rồi mới gộp vào `main`.
-- Mỗi notebook một chủ. Muốn sửa notebook của người khác thì chép ra file mới.
-- Nhãn tập test phải chấm tay. Tập test chỉ chạy một lần ở cuối.
-- Chạy `python tools/kiem_tra.py` trước khi mở pull request.
-- Repo sẽ công khai cùng toàn bộ lịch sử commit. Không đưa lên token, email, số điện thoại, tin nhắn riêng, ảnh hay video chưa được phép dùng.
+- Data work (`tools/`): any tool is allowed, including pretrained models such as YOLO and MediaPipe.
+- Models and the program (`notebooks/`, `src/`, `run.py`): trained from scratch, no pretrained models.
+- One branch and one pull request per task. Someone else reviews it before it is merged into `main`.
+- Every notebook has one owner. To change someone else's notebook, copy it to a new file.
+- Foot labels in all three splits are made by a model (`source = auto`), then checked by eye. A row that someone corrects becomes `manual`. The test set is used only once, at the end.
+- After making or reviewing data, add a row to `data/data_log.csv` and name the tool that was really used.
+- Run `python tools/check_data.py` before opening a pull request.
+- The repo will be public, including its full commit history. Do not commit tokens, emails, phone numbers, private messages, or images and videos we are not allowed to use.
 
-## Đường đi của một model
+## The path of a model
 
-Thử trong `notebooks/`, bản tốt nhất chép class vào `src/`, weights (trọng số đã train) vào `weights/`, rồi `run.py` gọi.
+Try it in `notebooks/`, copy the class of the best version to `src/` and its trained weights to `weights/`, then `run.py` uses it.
 
-Tạo notebook mới: chép `notebooks/mau_notebook.ipynb` vào `notebooks/court/` hoặc `notebooks/foot/`, đặt tên `<tên>_<số>_<việc>.ipynb`.
+New notebook: copy `notebooks/template_notebook.ipynb` to `notebooks/court/` or `notebooks/foot/` and name it `<name>_<number>_<task>.ipynb`.
 
-## Công cụ
+## Tools
 
-| File | Việc |
+How the data is made from start to finish, with every file explained: [docs/data_workflow.md](docs/data_workflow.md).
+
+| File | Purpose |
 |---|---|
-| `tools/kiem_tra.py` | Kiểm tra data, notebook, code trước khi mở pull request |
-| `tools/gop_nhan.py` | Gộp nhãn của nhiều người vào file chung |
-| `tools/them_anh.py` | Thêm ảnh mới trong `data/raw/` vào `court_images.csv` |
-| `tools/kiem_tra_csv.html` | Xem và sửa điểm sân: mở bằng Chrome, chọn thư mục `data` |
-| `tools/kiem_tra_chan.html` | Xem, sửa và chấm điểm chân: mở bằng Chrome, chọn thư mục `data` |
-| `tools/label_kit/` | Cắt clip từ video và chấm điểm bằng tay, xem [README](tools/label_kit/README.md) |
-| `tools/autolabel.py` | Gán nhãn chân tự động bằng YOLO, bỏ qua video thuộc tập test |
-| `tools/lam_giau.py` | Làm giàu data (khung, nhóm viết) |
-| `tools/convert_court.py` | Đổi nhãn Roboflow sang CSV (đã chạy, giữ để làm lại được) |
+| `tools/check_data.py` | Check data, notebooks and code before opening a pull request |
+| `tools/merge_labels.py` | Merge labels from several people into the shared file |
+| `tools/add_images.py` | Add new images in `data/raw/` to `court_images.csv` |
+| `tools/review_court.html` | View and correct court points: open in Chrome, choose the `data` folder |
+| `tools/review_feet.html` | View, correct and label feet: open in Chrome, choose the `data` folder |
+| `tools/label_kit/` | Cut clips from a video and label by hand, see its [README](tools/label_kit/README.md) |
+| `tools/autolabel.py` | Label feet automatically with YOLO. Add `--new` for new images |
+| `tools/crosscheck_feet.py` | Cross-check foot labels with a second model (MediaPipe) |
+| `tools/check_court_lines.py` | Measure how many pixels court points are away from the white lines |
+| `tools/augment.py` | Augment train images together with their labels. Try `--trial 30` first |
+| `tools/convert_court.py` | Convert Roboflow labels to CSV (already run, kept so it can be repeated) |
 
-Cài thêm khi gán nhãn: `pip install -r requirements-label.txt`
+Extra packages for labeling: `pip install -r requirements-label.txt`

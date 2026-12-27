@@ -1,11 +1,11 @@
-"""Thêm ảnh mới trong data/raw/ vào court_images.csv.
+"""Add new images in data/raw/ to court_images.csv.
 
-Biên soạn cho: Trần Quang Minh – Meloncheo
+Prepared for: Trần Quang Minh – Meloncheo
 
-Cài:  pip install opencv-python
-Chạy: python tools/them_anh.py
+Install:  pip install opencv-python
+Run:      python tools/add_images.py
 
-Tên ảnh phải là <video>_<số frame>.jpg, ví dụ data/raw/tran01_c01_000015.jpg (đúng tên mà cat_clip.py tạo ra).
+Images must be named <video>_<frame number>.jpg, for example data/raw/match01_c01_000015.jpg (the names cut_clips.py creates).
 """
 import csv
 import re
@@ -15,7 +15,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from kiem_tra import COLUMNS, read_csv
+from check_data import COLUMNS, read_csv
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -31,26 +31,26 @@ def main():
             continue
         m = re.fullmatch(r"([A-Za-z0-9_]+)_(\d+)", path.stem)
         if not m:
-            skipped.append(f"{path.name}: tên phải là <video>_<số frame>, không dấu, không khoảng trắng")
+            skipped.append(f"{path.name}: name must be <video>_<frame number>, plain letters, no spaces")
             continue
         video, frame = m[1], str(int(m[2]))
         if (video, frame) in known:
             continue
-        # imdecode thay cho imread vì imread trên Windows không mở được đường dẫn có dấu
+        # imdecode instead of imread because imread on Windows cannot open paths with non-ASCII characters
         img = cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR)
         if img is None:
-            skipped.append(f"{path.name}: không mở được, có thể tải thiếu")
+            skipped.append(f"{path.name}: cannot be opened, the download may be incomplete")
             continue
         known.add((video, frame))
         new.append([video, frame, f"raw/{path.name}", img.shape[1], img.shape[0], ""])
     if new:
         with open(table, "a", encoding="utf-8", newline="") as f:
             csv.writer(f, lineterminator="\n").writerows(new)
-    print(f"Thêm {len(new)} ảnh vào court_images.csv")
+    print(f"Added {len(new)} images to court_images.csv")
     for line in skipped:
-        print(f"Bỏ qua {line}")
+        print(f"Skipped {line}")
     if missing := sorted({r[0] for r in new} - split):
-        print(f"Chưa có trong splits.csv, phải thêm tay: {', '.join(missing)}")
+        print(f"Not in splits.csv yet, add by hand: {', '.join(missing)}")
 
 
 if __name__ == "__main__":

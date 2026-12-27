@@ -1,0 +1,7 @@
+date,person,task,tool,reviewed,changed,note
+2026-12-23,Claude (AI),Convert Roboflow court labels from COCO to CSV,tools/convert_court.py,1500 images,0,Original labels made by HighlightSportBT
+2026-12-24,Claude (AI),Split train val test by video,draft script not in the repo,185 videos,0,Split not confirmed by the team yet
+2026-12-24,Claude (AI),Check and correct court points,tools/check_court_lines.py and alignment of images from the same camera angle,1500 images,78 images,List in data/court_fixes.csv
+2026-12-24,Claude (AI),Label both feet in singles images,tools/autolabel.py (YOLO26x-pose),1708 players,0,source = auto
+2026-12-24,Claude (AI),Check foot labels with a second model and look at crops,tools/crosscheck_feet.py (MediaPipe),1708 players,119 players,Corrected rows keep source = auto because no person has reviewed them yet
+2026-12-24,Claude (AI),Mark players with both feet off the floor (airborne),looking at zoomed crops,198 players,46 players,Judged from single images

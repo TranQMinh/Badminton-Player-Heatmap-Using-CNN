@@ -1,11 +1,11 @@
-## Làm gì
+## What this does
 
 
-## Kết quả
-<!-- Notebook: sai số val (px) và so với mốc. Data: thêm hoặc sửa bao nhiêu dòng. -->
+## Result
+<!-- Notebook: val error (px) and how it compares with the error to beat. Data: how many rows were added or changed. -->
 
 
-## Trước khi mở
-- [ ] `python tools/kiem_tra.py` không còn LỖI
-- [ ] Notebook đã Restart and run all, đã điền bảng kết quả
-- [ ] Không có ảnh, video, token trong PR
+## Before opening
+- [ ] `python tools/check_data.py` reports no ERROR
+- [ ] Notebook was run with Restart and run all, and the results table is filled in
+- [ ] No images, videos or tokens in this PR

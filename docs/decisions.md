@@ -1,20 +1,21 @@
-# Nhật ký quyết định
+# Decision log
 
-Biên soạn cho: **Trần Quang Minh – Meloncheo**
+Prepared for: **Trần Quang Minh – Meloncheo**
 
-Mỗi lần chốt hoặc đổi hướng thì thêm một dòng.
+Add a row whenever something is decided or changed.
 
-| Ngày | Quyết định | Lý do |
+| Date | Decision | Reason |
 |---|---|---|
-| 22/12/2026 | Bỏ YOLO khỏi phần chạy, tự train model tìm chân (FootNet) | Đề không cho dùng model có sẵn để tạo ra kết quả |
-| 22/12/2026 | Thêm model tự tìm sân (CourtNet) | Chương trình phải tự chạy, không click tay |
-| 23/12/2026 | Hai model, hai bộ nhãn, chung một danh sách chia tập | Tránh cùng một video nằm ở cả train và test |
-| 23/12/2026 | Model phải chạy được trên mọi màu sân | Không biết trước màu sân trong video chấm |
-| 23/12/2026 | Chỉ tính lúc đang đánh cầu, chỉ đánh đơn, khung 16:9 | Phạm vi của đề bài |
-| 23/12/2026 | Làm cho chạy tốt trước, tối ưu 24 FPS sau | Chưa có model chạy đúng thì chưa biết cần tối ưu phần nào |
-| 23/12/2026 | Baseline là CNN thường, U-Net để so sánh sau | Đây là phần đã học, dễ giải thích |
-| 24/12/2026 | Làm CourtNet trước, train trên ảnh gốc trước ảnh làm giàu | Có mốc để biết làm giàu data giúp được bao nhiêu |
-| 24/12/2026 | Thử model trên notebook, chia folder sân và chân | Hai model độc lập, mỗi lần thử có một bản ghi riêng |
-| 24/12/2026 | Cửa sổ nền trắng: video 16:9, mũi tên và FPS, heatmap có nền cùng màu sân. Mặc định chỉ hiện nửa sân gần, có danh sách chọn Bên ta, Bên địch, Cả 2 | Đơn giản, dễ so heatmap với video |
-| 24/12/2026 | Khâu làm data được dùng mọi công cụ, kể cả model pretrained | Chỉ model và phần chạy mới phải tự train |
-| 24/12/2026 | Nhãn chân: mỗi bàn chân một điểm, điểm giữa do code tính. FootNet ra 8 số | Chấm vào chỗ có thật trên ảnh. Khi hai chân dang rộng, điểm giữa rơi vào chỗ sân trống |
+| 2026-12-22 | Remove YOLO from the running program and train our own model to find the feet (FootNet) | The assignment does not allow a ready-made model to produce the result |
+| 2026-12-22 | Add a model that finds the court by itself (CourtNet) | The program must run without any mouse clicks |
+| 2026-12-23 | Two models, two label sets, one shared list of splits | Keeps the same video from being in both train and test |
+| 2026-12-23 | The models must work on any court color | The court color of the grading video is unknown |
+| 2026-12-23 | Count rally play only, singles only, 16:9 frames | Scope of the assignment |
+| 2026-12-23 | Make it work well first, optimize for 24 FPS later | Without a working model we do not know which part needs optimizing |
+| 2026-12-23 | The baseline is a plain CNN, U-Net is compared later | We have studied it, so it is easy to explain |
+| 2026-12-24 | Build CourtNet first, and train on original images before augmented ones | Gives a reference for how much augmentation helps |
+| 2026-12-24 | Try models in notebooks, in separate court and foot folders | The two models are independent, and every trial keeps its own record |
+| 2026-12-24 | White window: 16:9 video, an arrow with the FPS, and a heatmap whose background has the court color. Only the near half is shown by default, with a list to choose Our side, Opponent or Both | Simple, and easy to compare the heatmap with the video |
+| 2026-12-24 | Any tool may be used to make data, including pretrained models | Only the models and the running program must be trained by us |
+| 2026-12-24 | Foot labels: one point per foot, the midpoint is computed in code. FootNet outputs 8 numbers | Labels mark something that is really visible. With the feet wide apart, the midpoint falls on empty floor |
+| 2026-12-24 | Foot labels in all three splits are made by a model and checked by eye | There is not enough time to label by hand. In return, the test error measures the distance to machine labels |
