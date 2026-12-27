@@ -5,3 +5,5 @@ date,person,task,tool,reviewed,changed,note
 2026-12-24,Claude (AI),Label both feet in singles images,tools/autolabel.py (YOLO26x-pose),1708 players,0,source = auto
 2026-12-24,Claude (AI),Check foot labels with a second model and look at crops,tools/crosscheck_feet.py (MediaPipe),1708 players,119 players,Corrected rows keep source = auto because no person has reviewed them yet
 2026-12-24,Claude (AI),Mark players with both feet off the floor (airborne),looking at zoomed crops,198 players,46 players,Judged from single images
+2026-12-27,Như,Review foot labels by eye,tools/review_feet.html,264 images,9 images,
+
