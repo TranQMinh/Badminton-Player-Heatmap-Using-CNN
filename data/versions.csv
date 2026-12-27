@@ -1,0 +1,3 @@
+version,date,person,drive_file,images,note
+original_v1,2026-12-24,Minh,data_court.zip,1500,Original images of Roboflow CourtBadmintion v8
+aug_v1,2026-12-25,Yến,aug_v1.zip,11970,"10 operations in tools/augment.py on 1,197 train images; foot labels from the 854-image version"
