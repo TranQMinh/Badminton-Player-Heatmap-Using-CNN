@@ -1,0 +1,5 @@
+notebook,seed_1,seed_2,seed_3,mean,original_only,change
+03.Conv5,4.504,4.269,4.495,4.423,8.13,-3.707
+14.GradientNorm,4.373,4.066,4.885,4.441,7.73,-3.289
+16.ProgressiveTraining,3.309,3.809,3.577,3.565,7.46,-3.895
+21.Dropout,5.47,5.839,5.645,5.651,7.74,-2.089
