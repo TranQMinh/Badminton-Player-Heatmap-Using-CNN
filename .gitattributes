@@ -1,4 +1,4 @@
-# Giữ một kiểu xuống dòng trên Windows, Mac, Linux để git không báo cả file bị đổi
+# One line-ending style on Windows, Mac and Linux, so git does not report whole files as changed
 * text=auto eol=lf
 *.pt binary
 *.pdf binary
