@@ -1,21 +1,48 @@
-"""Mở chương trình.
+"""Opens the program.
 
-    python run.py              mở cửa sổ, bấm Browse file để chọn video
-    python run.py video.mp4    mở cửa sổ và chạy luôn video đó
+    python run.py              open the window, press "Browse file..." to choose a video
+    python run.py video.mp4    open the window and play that video at once
 
-File này chỉ nối các phần trong src/: court -> footnet -> tracking -> heatmap -> window.
-Cách vẽ cửa sổ nằm ở src/window.py, cách vẽ heatmap nằm ở src/heatmap.py.
-
-Các trường hợp phải xử lý được:
-    - Không mở được video, hoặc đường dẫn có dấu, có khoảng trắng: báo lỗi rõ ràng.
-    - Video không ghi FPS (đọc ra 0): dùng 30.
-    - Frame đầu chưa tìm được sân: thử tiếp các frame sau, chưa vẽ heatmap.
-    - Frame sau mất sân: dùng lại homography gần nhất, vì máy quay đứng yên.
-    - Máy không có GPU: tự chuyển sang CPU.
-    - Xử lý chậm hơn video: bỏ frame cũ, luôn lấy frame mới nhất.
-    - Hết video: lưu heatmap ra file ảnh.
-    - Đang chạy mà chọn video khác: xóa homography, vị trí chân và heatmap cũ rồi mới chạy.
+Needs weights/courtnet.pt. Without weights/footnet.pt the video plays and the court is found, but the heatmap
+stays empty. How it works and which file does what: docs/program.md
 """
+import argparse
+from pathlib import Path
 
-# TODO: nhóm viết
-raise SystemExit("run.py chưa được viết")
+from src.court import CourtFinder
+from src.footnet import FootFinder
+from src.model import load_model
+from src.pipeline import Analyzer
+
+WEIGHTS = Path(__file__).resolve().parent / "weights"
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Heatmap of badminton players from a video")
+    parser.add_argument("video", nargs="?", help="video file; leave it out to choose one in the window")
+    args = parser.parse_args()
+    if args.video and not Path(args.video).is_file():
+        raise SystemExit(f"File not found: {args.video}")
+
+    try:
+        court_finder = CourtFinder(load_model(WEIGHTS / "courtnet.pt", num_outputs=40))
+    except FileNotFoundError as problem:
+        raise SystemExit(str(problem))
+    foot_finder, message = None, ""
+    if (WEIGHTS / "footnet.pt").exists():
+        foot_finder = FootFinder(load_model(WEIGHTS / "footnet.pt", num_outputs=8))
+    else:
+        message = "No foot model yet (weights/footnet.pt): the court is found, but the heatmap stays empty"
+
+    try:
+        from src.window import Window
+    except ImportError:
+        raise SystemExit("tkinter is missing. On Ubuntu: sudo apt install python3-tk")
+    window = Window(Analyzer(court_finder, foot_finder), message)
+    if args.video:
+        window.play(args.video)
+    window.run()
+
+
+if __name__ == "__main__":
+    main()
