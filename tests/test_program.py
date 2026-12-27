@@ -9,7 +9,7 @@ try:
     import cv2
     import numpy as np
     import torch
-    from src import court, footnet, heatmap, metrics, model, pipeline, tracking
+    from src import choose, court, footnet, heatmap, metrics, model, pipeline, recorder, screen, tracking
 except ImportError:
     cv2 = None
 
@@ -40,7 +40,7 @@ def foot_model(to_pixels, near, far):
     return lambda frame: out.ravel()
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Court(unittest.TestCase):
     def setUp(self):
         self.image, self.to_pixels = fake_court()
@@ -69,7 +69,7 @@ class Court(unittest.TestCase):
         self.assertFalse(finder.still_there(fake_court(shift=(25, 10))[0], found))
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Feet(unittest.TestCase):
     def setUp(self):
         self.image, self.to_pixels = fake_court()
@@ -88,7 +88,7 @@ class Feet(unittest.TestCase):
         self.assertIsNone(self.place("far", far=(9, 3)))        # far outside the court
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Tracking(unittest.TestCase):
     def test_smooths_and_drops_jumps(self):
         tracker = tracking.Tracker()
@@ -106,7 +106,7 @@ class Tracking(unittest.TestCase):
         np.testing.assert_allclose(tracker.update(0.7, np.array([1.0, 8.0])), (1, 8))
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Heat(unittest.TestCase):
     def test_empty_map(self):
         for view in heatmap.VIEWS:
@@ -127,7 +127,7 @@ class Heat(unittest.TestCase):
         self.assertEqual(table.seconds["near"].sum(), 0)
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Program(unittest.TestCase):
     def setUp(self):
         self.image, self.to_pixels = fake_court()
@@ -178,6 +178,19 @@ class Program(unittest.TestCase):
             self.assertGreater(player.latest.heatmap.seconds["near"].sum(), 0.8)
             self.assertEqual(len(list(pipeline.save_heatmaps(player.latest, path, folder).glob("*.png"))), 3)
 
+    def test_replay_needs_no_model(self):
+        for i in range(50):
+            run = self.analyzer.process(self.image, i / 25)
+        self.analyzer.court_finder = self.analyzer.foot_finder = None
+        for skip in (1, 7):                         # also on a computer that skips frames
+            replay = pipeline.Replay(self.analyzer.moments)
+            for i in [*range(0, 49, skip), 49]:
+                result = replay.process(self.image, i / 25)
+            for side in ("near", "far"):
+                np.testing.assert_array_equal(result.heatmap.seconds[side], run.heatmap.seconds[side])
+                np.testing.assert_array_equal(result.dots[side], run.dots[side])
+            np.testing.assert_array_equal(result.court_color, run.court_color)
+
     def test_not_a_video(self):
         player = pipeline.Player(__file__, self.analyzer)
         player.start()
@@ -185,7 +198,83 @@ class Program(unittest.TestCase):
         self.assertIn("Cannot read", player.error)
 
 
-@unittest.skipIf(cv2 is None, "needs torch and opencv-python")
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
+class Picture(unittest.TestCase):
+    """src/screen.py and src/recorder.py. The window itself needs a real screen, so it is not tested here."""
+    BUTTONS = [("browse", "Browse file...", True), ("replay", "Replay", False), ("quit", "Quit", True)]
+
+    def setUp(self):
+        self.screen = screen.Screen()
+        self.screen.buttons = self.BUTTONS
+
+    def middle(self, name):
+        x0, y0, x1, y1 = self.screen.areas[name]
+        return (x0 + x1) // 2, (y0 + y1) // 2
+
+    def test_every_size_and_view(self):
+        table = heatmap.Heatmap()
+        table.add("near", (3, 10), 1.0)
+        full = pipeline.Result(np.zeros((1080, 1920, 3), np.uint8), table, np.array((90, 140, 80)),
+                               {"near": (3, 10)}, {"near": (900, 800)})
+        for self.screen.result in (None, full):
+            for self.screen.view in heatmap.VIEWS:
+                for width, height in [(1250, 545), (700, 900), (2561, 1333), (80, 60)]:
+                    self.assertEqual(self.screen.draw(width, height).shape, (height, width, 3))
+                    for x0, y0, x1, y1 in self.screen.moving():
+                        self.assertTrue(0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height)
+
+    def test_everything_grows_with_the_window(self):
+        self.screen.draw(1250, 545)
+        small = self.screen.areas["views"]
+        self.screen.draw(2500, 1090)
+        np.testing.assert_allclose(self.screen.areas["views"], np.multiply(small, 2), atol=2)
+
+    def test_buttons(self):
+        self.screen.draw(1250, 545)
+        self.assertEqual(self.screen.at(*self.middle("browse")), "browse")
+        self.assertEqual(self.screen.at(*self.middle("quit")), "quit")
+        self.assertNotIn("replay", self.screen.areas)            # grey, so it cannot be pressed
+        self.assertIsNone(self.screen.at(0, 0))
+        for name, items in [("views", list(heatmap.VIEWS)), ("videos", ["a.mp4", "b" * 90 + ".mp4"])]:
+            self.assertNotIn((name, items[-1]), self.screen.areas)
+            self.screen.open_list, self.screen.videos = name, items
+            self.screen.draw(1250, 545)
+            for item in items:
+                self.assertEqual(self.screen.at(*self.middle((name, item))), (name, item))
+
+    def test_recording_has_the_right_length(self):
+        for ffmpeg in {None, recorder.find_ffmpeg()}:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "new folder" / "window.mp4"
+                picture = np.full((301, 501, 3), 255, np.uint8)
+                video = recorder.Recorder(path, picture, 10.0, ffmpeg)
+                for now in (10.01, 10.02, 11.0):                     # faster and slower than the video
+                    video.add(picture, now)
+                video.add(np.zeros((400, 900, 3), np.uint8), 12.0)   # the window was made larger
+                video.close()
+                self.assertIsNone(video.error)
+                saved = cv2.VideoCapture(str(path))
+                seconds = saved.get(cv2.CAP_PROP_FRAME_COUNT) / saved.get(cv2.CAP_PROP_FPS)
+                self.assertAlmostEqual(seconds, 2.0, delta=0.1)
+                self.assertEqual((saved.get(cv2.CAP_PROP_FRAME_WIDTH), saved.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+                                 (500, 300))
+                saved.release()
+
+    def test_recording_of_a_large_window_is_made_smaller(self):
+        with tempfile.TemporaryDirectory() as folder:
+            video = recorder.Recorder(Path(folder) / "window.mp4", np.zeros((1644, 3768, 3), np.uint8), 0.0)
+            video.close()
+            self.assertEqual(video.size, (1920, 838))
+
+    def test_videos_in_a_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("b.MP4", "a.webm", "notes.txt"):
+                (Path(folder) / name).touch()
+            self.assertEqual([path.name for path in choose.videos_in(Path(folder))], ["a.webm", "b.MP4"])
+            self.assertEqual(choose.videos_in(Path(folder) / "missing"), [])
+
+
+@unittest.skipIf(cv2 is None, "needs torch, opencv-python and pillow")
 class Model(unittest.TestCase):
     def test_checkpoint_round_trip(self):
         config = {"channels": [4, 8, 8, 8], "hidden": 16}

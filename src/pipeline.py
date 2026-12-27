@@ -1,12 +1,13 @@
 """Connects the parts: court -> feet -> tracking -> heatmap, frame by frame.
 
     Analyzer   one frame in, one Result out. Knows nothing about windows or playing speed.
-    Player     a background thread that reads a video at its own speed and feeds the Analyzer.
+    Replay     used like an Analyzer, but repeats the results of an earlier run without the models.
+    Player     a background thread that reads a video at its own speed and feeds one of the two.
 """
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import cv2
@@ -31,6 +32,8 @@ class Result:
     dots: dict = field(default_factory=dict)       # side -> position in pixels of the frame
     message: str = ""
     fps: float | None = None
+    time: float = 0.0                              # of this frame in the video, in seconds
+    step: float = 0.0                              # seconds added to the heatmap for each player
 
 
 class Analyzer:
@@ -46,6 +49,7 @@ class Analyzer:
         self.next_check = 0.0
         self.misses = 0
         self.time = None
+        self.moments = []              # every Result without its frame and heatmap, for Replay
 
     def _update_court(self, frame, now):
         if now < self.next_check:
@@ -81,11 +85,42 @@ class Analyzer:
                     self.heatmap.add(side, where, step)
                     players[side] = where
                     dots[side] = project(self.court.to_pixels, [where])[0]
-        return Result(frame, self.heatmap.copy(), self.court_color, players, dots, message)
+        result = Result(frame, self.heatmap.copy(), self.court_color, players, dots, message, time=now, step=step)
+        self.moments.append(replace(result, frame=None, heatmap=None))
+        return result
+
+    @property
+    def searching(self):
+        return self.court is None
+
+
+class Replay:
+    """Repeats a finished run: the same dots, and the same seconds added to an empty heatmap."""
+    searching = False
+
+    def __init__(self, moments):
+        self.moments = moments
+        self.reset()
+
+    def reset(self):
+        self.heatmap = Heatmap()
+        self.next = 0
+
+    def process(self, frame, now):
+        # Usually one moment per frame. More when frames were skipped, so that no seconds are lost
+        while self.next < len(self.moments) and (self.next == 0 or self.moments[self.next].time <= now):
+            moment = self.moments[self.next]
+            for side, where in moment.players.items():
+                self.heatmap.add(side, where, moment.step)
+            self.next += 1
+        return replace(self.moments[self.next - 1], frame=frame, heatmap=self.heatmap.copy())
 
 
 class Player(threading.Thread):
-    """Plays one video. The newest Result is always in `latest`; `finished` is set after the last frame."""
+    """Plays one video. The newest Result is always in `latest`; `finished` is set after the last frame.
+
+    analyzer = an Analyzer or a Replay.
+    """
 
     def __init__(self, path, analyzer):
         super().__init__(daemon=True)
@@ -123,7 +158,7 @@ class Player(threading.Thread):
                 began = time.perf_counter()
                 result = self.analyzer.process(frame, index / rate)
                 now = time.perf_counter()
-                if self.analyzer.court is None:
+                if self.analyzer.searching:
                     start += now - began        # do not skip frames because of the search for the court
                 done.append(now)
                 if len(done) > 1:

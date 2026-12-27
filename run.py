@@ -36,8 +36,9 @@ def main():
 
     try:
         from src.window import Window
-    except ImportError:
-        raise SystemExit("tkinter is missing. On Ubuntu: sudo apt install python3-tk")
+    except ImportError as problem:
+        raise SystemExit(f"{problem}. The window needs Pillow (pip install pillow) and tkinter "
+                         "(on Ubuntu: sudo apt install python3-tk)")
     window = Window(Analyzer(court_finder, foot_finder), message)
     if args.video:
         window.play(args.video)
