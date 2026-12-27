@@ -4,6 +4,27 @@ Prepared for: **Trần Quang Minh – Meloncheo**
 
 `python run.py` opens the window, `python run.py video.mp4` plays a video at once. It needs Python 3.10 or newer, the packages in `requirements.txt`, and tkinter (part of Python on Windows and macOS; on Ubuntu: `sudo apt install python3-tk`).
 
+## The window
+
+It opens as large as the screen allows. Drag an edge or a corner to resize it: the video, the heatmap and the text grow together.
+
+| Button | What it does |
+|---|---|
+| Uploaded videos (list above the video) | Choose one of the videos in the folder `videos/`, or a file that was opened with Browse. The list shows the first 12 |
+| Browse file... | Choose any video on the computer and run it |
+| Replay | Play the video again with the saved results of the last run. The models are not used, and the heatmap grows in the same way. Grey until a run is finished |
+| Run again | Forget the results and detect everything again on the same video |
+| Record | Save what the window shows as a video in `runs/recordings/`, at 30 frames per second, until the button is pressed again. At most 1920 pixels wide, without sound and without the mouse pointer |
+| Quit | Close the program. A recording that is still running is saved first |
+
+Put your videos in `videos/`. The program makes this folder, and git ignores it: match footage must not be on GitHub.
+
+Recordings are H.264, about 1 to 2 MB for 20 seconds. This needs ffmpeg, which `pip install -r requirements.txt` brings. Without ffmpeg OpenCV writes an older format that is several times larger.
+
+On Ubuntu, Browse uses zenity, the file dialog of the desktop. Without zenity it uses the simpler dialog of tkinter.
+
+After each run, the three heatmaps are saved in `runs/heatmaps/`.
+
 ## From one frame to the heatmap
 
 ```text
@@ -19,8 +40,12 @@ frame -> CourtNet -> 20 points -> fit to the white lines -> homography (pixels t
 | `src/footnet.py` | Finds the feet and turns them into a position in metres |
 | `src/tracking.py` | Smooths the position of one player, drops impossible jumps |
 | `src/heatmap.py` | Adds up seconds per 10 cm cell and draws the heatmap |
-| `src/pipeline.py` | Connects the parts above and plays the video in a background thread |
-| `src/window.py` | The window: shows results, calculates nothing |
+| `src/pipeline.py` | Connects the parts above and plays the video in a background thread. Also repeats a finished run for Replay |
+| `src/screen.py` | Draws the whole window as one picture: video, arrow, heatmap, buttons, text |
+| `src/window.py` | Opens the window, shows that picture, reacts to the mouse |
+| `src/choose.py` | The list of videos in `videos/` and the dialog to choose a file |
+| `src/recorder.py` | Saves the picture of the window as a video |
+| `src/fonts/` | The font of the window (Inter, SIL Open Font License) |
 | `src/dataset.py`, `src/metrics.py` | Reading labels and measuring errors |
 | `tools/evaluate.py` | Measures the trained models on the validation images |
 
@@ -38,6 +63,10 @@ Measured on the 151 validation images with the baseline CNN. The settings of the
 A harder check: all 1,197 training images, with real CourtNet errors from the validation set added to the labels. The court was found in 1,196 of them, with a worst error of 0.09 m, and no wrong court was accepted. The remaining image was refused. With only the errors of the worst validation video (about 3 m), the court was found in 149 of 150 images. The fitting was improved on these same images, so this is not an independent test.
 
 The fitting also gives a score, the share of court lines that lie on a white line. On the validation images, right courts scored 0.93 or more and wrong ones 0.89 or less, so a court is accepted from 0.90. The program checks the score again every half second. When it drops (scene change, camera moved), nothing is added to the heatmap until the court is found again.
+
+## Why the window draws its own text
+
+The tkinter that comes with Anaconda on Linux cannot draw smooth letters. So `src/screen.py` draws everything into one picture, with a font from `src/fonts/`, and tkinter only shows it. The window looks the same on every computer, and Record can save that same picture.
 
 ## When there is a new trained model
 
@@ -60,3 +89,4 @@ The fitting also gives a score, the share of court lines that lie on a white lin
 - **Jumps.** While both feet are in the air, the player is placed too far from the camera. FootNet does not predict jumps, so only very large moves are dropped.
 - **The whole court must be in the frame**, as in the training images. Other camera angles have not been tested.
 - **Slow computer.** Frames are skipped so that the video keeps its speed. The heatmap adds seconds, so it stays right, with fewer samples.
+- **Scene change.** The program needs up to a second to notice that the court is gone. Until then, the wrong positions are still added to the heatmap. Use clips without cuts.

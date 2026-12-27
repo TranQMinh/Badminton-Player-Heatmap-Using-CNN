@@ -4,4 +4,6 @@ opencv-python
 numpy
 pandas
 matplotlib
+pillow
+imageio-ffmpeg
 notebook

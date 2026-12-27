@@ -21,6 +21,8 @@ AREA = {"Our side": (-0.6, 6.7, 6.4, 14.3), "Opponent": (-0.6, 6.7, -0.9, 7.0), 
 # Little to much time: blue, green, yellow, brown (BGR)
 COLORS = np.array([(160, 135, 45), (145, 185, 55), (50, 180, 165), (50, 90, 160)], float)
 STOPS = [0, 0.33, 0.66, 1]
+PALETTE = np.stack([np.interp(np.linspace(0, 1, 256), STOPS, COLORS[:, c]) for c in range(3)], axis=1)
+PALETTE = PALETTE.reshape(256, 1, 3).astype(np.uint8)
 LOWEST = 0.06         # below this share of the maximum only the court is shown
 
 
@@ -52,9 +54,11 @@ def draw(heatmap=None, view="Our side", scale=48, court_color=None, players=None
     x0, x1, y0, y1 = AREA[view]
     width, height = round((x1 - x0) * scale), round((y1 - y0) * scale)
     empty = court_color is None
-    image = np.full((height, width, 3), 255 if empty else court_color, np.uint8)
+    background = np.uint8([[(255, 255, 255) if empty else court_color]])
+    image = cv2.resize(background, (width, height))        # one pixel made large: faster than np.full
     line_color = (0, 0, 0) if empty else (255, 255, 255)
-    thick = 1 if scale < 60 else 2
+    thick = max(1, round(scale / 40))
+    dash = max(4, round(scale * 0.15))
 
     if heatmap is not None:
         total = sum(heatmap.seconds[side] for side in VIEWS[view])
@@ -65,9 +69,8 @@ def draw(heatmap=None, view="Our side", scale=48, court_color=None, players=None
                                    [0, 1 / scale / CELL, (y0 + MARGIN) / CELL - 0.5]])
             level = cv2.warpAffine(total / total.max(), to_table, (width, height),
                                    flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-            warm = np.stack([np.interp(level, STOPS, COLORS[:, c]) for c in range(3)], axis=2)
             shown = (level > LOWEST).astype(np.uint8)
-            image[shown == 1] = warm[shown == 1]
+            cv2.copyTo(cv2.applyColorMap((level * 255).astype(np.uint8), PALETTE), shown, image)
             # A light edge, so that blue areas can be seen on a blue court
             edge, _ = cv2.findContours(shown, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
             cv2.drawContours(image, edge, -1, (215, 205, 190), 1, cv2.LINE_AA)
@@ -76,15 +79,15 @@ def draw(heatmap=None, view="Our side", scale=48, court_color=None, players=None
         cv2.line(image, court_xy(a, view, scale), court_xy(b, view, scale), line_color, thick, cv2.LINE_AA)
     left, net = court_xy((-0.3, NET), view, scale)
     right, _ = court_xy((WIDTH + 0.3, NET), view, scale)
-    for x in range(left, right, 12):
-        cv2.line(image, (x, net), (min(x + 7, right), net), line_color, thick)
+    for x in range(left, right, round(dash * 1.7)):
+        cv2.line(image, (x, net), (min(x + dash, right), net), line_color, thick)
 
     for side in VIEWS[view]:
         if players and players.get(side) is not None:
-            draw_dot(image, court_xy(players[side], view, scale))
+            draw_dot(image, court_xy(players[side], view, scale), max(4, round(scale / 9)))
     return image
 
 
-def draw_dot(image, center, radius=6):
+def draw_dot(image, center, radius):
     cv2.circle(image, center, radius + 2, (255, 255, 255), -1, cv2.LINE_AA)
     cv2.circle(image, center, radius, (0, 0, 255), -1, cv2.LINE_AA)
