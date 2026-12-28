@@ -13,6 +13,8 @@ videos/
 *.mp4
 *.mkv
 *.webm
+# The demo video in the repo root is the only video we commit
+!/demo.mp4
 
 # Training results. Only the final models in weights/ are committed
 runs/

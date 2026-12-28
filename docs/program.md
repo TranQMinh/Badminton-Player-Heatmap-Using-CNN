@@ -12,12 +12,13 @@ It opens as large as the screen allows. Drag an edge or a corner to resize it: t
 |---|---|
 | Uploaded videos (list above the video) | Choose one of the videos in the folder `videos/`, or a file that was opened with Browse. The list shows the first 12 |
 | Browse file... | Choose any video on the computer and run it |
+| Bar below the video | Two lines pause the video and the detection, the triangle goes on from the same frame. The pause adds no time to the heatmap. Also works in a replay. Record keeps recording during a pause |
 | Replay | Play the video again with the saved results of the last run. The models are not used, and the heatmap grows in the same way. Grey until a run is finished |
 | Run again | Forget the results and detect everything again on the same video |
 | Record | Save what the window shows as a video in `runs/recordings/`, at 30 frames per second, until the button is pressed again. At most 1920 pixels wide, without sound and without the mouse pointer |
 | Quit | Close the program. A recording that is still running is saved first |
 
-Put your videos in `videos/`. The program makes this folder, and git ignores it: match footage must not be on GitHub.
+Put your videos in `videos/`. The program makes this folder, and git ignores it: match footage must not be on GitHub. The only exception is `demo.mp4` in the root folder.
 
 Recordings are H.264, about 1 to 2 MB for 20 seconds. This needs ffmpeg, which `pip install -r requirements.txt` brings. Without ffmpeg OpenCV writes an older format that is several times larger.
 
