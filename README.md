@@ -25,7 +25,7 @@ Mean error on the validation set, in pixels on a 512×288 image. The first row i
 | Model | Court | Feet |
 |---|---|---|
 | Always predict the average position | 17.4 | 36.7 |
-| Baseline CNN | 7.6 | not trained yet |
+| Baseline CNN | 7.6 | 21.7 |
 
 Every experiment is logged in [notebooks/court](notebooks/court/README.md) and [notebooks/foot](notebooks/foot/README.md).
 
