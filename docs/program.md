@@ -33,6 +33,8 @@ frame -> CourtNet -> 20 points -> fit to the white lines -> homography (pixels t
       -> FootNet  -> 4 feet    -> metres -> midpoint of each player -> smoothing -> add seconds to the heatmap
 ```
 
+The heatmap shows a spot once it has collected about 0.3 seconds, and the spot stays from then on. The color is relative: brown is the spot with the most time so far, so other spots can get lighter while the video runs.
+
 | File | Job |
 |---|---|
 | `run.py` | Loads the two models and opens the window |
