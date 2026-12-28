@@ -9,4 +9,4 @@
 | `17.Dense64` | 16.8 | 12.4 |
 | `19.TwoDense` | 15.7 | **9.9** |
 
-`weights/footnet.pt` is `19.TwoDense`, seed 3, epoch 16: 9.5 px. Differences below about 1.0 px can come from the seed alone. Every run: `results/all_runs.csv`.
+The best run is `19.TwoDense`, seed 3, epoch 16: 9.5 px. It was `weights/footnet.pt` until the L1 model of `losses_aug/` replaced it. Differences below about 1.0 px can come from the seed alone. Every run: `results/all_runs.csv`.
