@@ -2,6 +2,8 @@
 
 Give it a video of a badminton singles match. It draws a heatmap of where the players spend their time on court, live, next to the video.
 
+**[Watch the 2-minute demo](demo.mp4)**, or run it on your own video:
+
 ## Run it
 
 You need Python 3.10 or newer. The trained models are already in this repo, and the program finds the court by itself. No GPU is needed.
@@ -39,6 +41,7 @@ python run.py path/to/video.mp4
 | Button | What it does |
 |---|---|
 | Browse file... | Choose a video. Videos placed in the folder `videos/` also appear in the list above the video |
+| Bar below the video | Pause (two lines) and go on (triangle). A pause adds no time to the heatmap |
 | Replay | Play the last run again without the models |
 | Run again | Detect everything again on the same video |
 | Record | Save the window as a video in `runs/recordings/`, until it is pressed again |
@@ -129,6 +132,7 @@ The labels are in this repo, the images are not. Download steps and file formats
 ## Repository
 
 ```text
+demo.mp4     the program running, about 2 minutes
 run.py       starts the program
 src/         the code used by run.py
 weights/     the two final models

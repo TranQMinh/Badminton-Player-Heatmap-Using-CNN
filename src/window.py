@@ -2,6 +2,7 @@
 
     Uploaded videos  a list of the videos in the folder videos/, and of the files opened with Browse
     Browse file...   choose any video and run it
+    Bar below video  pause (two lines) and go on (triangle), in a run and in a replay
     Replay           play the video again with the saved results of the last run, without the models
     Run again        forget the results and detect everything again on the same video
     Record           save what the window shows as a video, until the button is pressed again
@@ -95,7 +96,7 @@ class Window:
             elif item in self.videos():
                 self.play(self.videos()[item])
         self.changed = True
-        action = {"browse": self.browse, "replay": self.replay, "again": self.run_again,
+        action = {"pause": self.pause, "browse": self.browse, "replay": self.replay, "again": self.run_again,
                   "record": self.record, "quit": self.close}.get(name)
         if action:
             action()
@@ -140,6 +141,16 @@ class Window:
     def replay(self):
         self.start(Replay(self.analyzer.moments))
 
+    def pause(self):
+        """Pause, or go on. Record keeps recording: it shows the window as it is."""
+        self.screen.paused = not self.screen.paused
+        if self.screen.paused:
+            self.player.pause()
+            self.say("Paused")
+        else:
+            self.player.resume()
+            self.say(self.doing())
+
     def record(self):
         if self.recorder:
             self.recorder.close()
@@ -171,10 +182,16 @@ class Window:
         if self.player:
             self.player.stop()        # wait for it: only one thread at a time may use the models
         self.screen.result = self.screen.fps = None
-        self.screen.running = True
+        self.screen.running, self.screen.paused = True, False
         self.say("Opening the video...")
         self.player = Player(self.path, analyzer)
         self.player.start()
+
+    def doing(self):
+        """What to write below the video while it plays."""
+        if self.screen.result and self.screen.result.message:
+            return self.screen.result.message
+        return "Replay of the last run" if isinstance(self.player.analyzer, Replay) else "Detecting the players..."
 
     def say(self, message):
         self.screen.message = message
@@ -200,14 +217,15 @@ class Window:
         finished = player.finished                 # read before `latest`, so the last frame is never missed
         result = player.latest
         if result is not None and result is not self.screen.result:
-            doing = "Replay of the last run" if isinstance(player.analyzer, Replay) else "Detecting the players..."
-            before = self.screen.result
-            if before is None or before.message != result.message:
-                self.say(result.message or doing)
-            self.screen.result, self.screen.fps = result, result.fps
+            before, self.screen.result = self.screen.result, result
+            self.screen.fps = result.fps or self.screen.fps            # there is none right after a pause
+            if (before is None or before.message != result.message) and not self.screen.paused:
+                self.say(self.doing())
+            if before is None:
+                self.changed = True                # the pause sign can be used now
             self.new_frame = True
         if finished:
-            self.player, self.screen.running = None, False
+            self.player, self.screen.running, self.screen.paused = None, False, False
             self.finish(player)
 
     def finish(self, player):

@@ -1,6 +1,7 @@
 """Test src/. No images, trained weights or window needed. Run: python -m unittest discover tests"""
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -134,6 +135,14 @@ class Program(unittest.TestCase):
         self.analyzer = pipeline.Analyzer(court.CourtFinder(court_model(self.to_pixels, (8, -8))),
                                           footnet.FootFinder(foot_model(self.to_pixels, (2, 10), (4, 3))))
 
+    def write_clip(self, folder, frames, rate):
+        path = Path(folder) / "clip.mp4"
+        writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), rate, (WIDTH, HEIGHT))
+        for _ in range(frames):
+            writer.write(self.image)
+        writer.release()
+        return path
+
     def test_seconds_do_not_depend_on_the_frame_rate(self):
         for rate in (25, 5):
             self.analyzer.reset()
@@ -165,11 +174,7 @@ class Program(unittest.TestCase):
 
     def test_plays_a_file(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "clip.mp4"
-            writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 25, (WIDTH, HEIGHT))
-            for _ in range(25):
-                writer.write(self.image)
-            writer.release()
+            path = self.write_clip(folder, frames=25, rate=25)
             player = pipeline.Player(path, self.analyzer)
             player.start()
             player.join(timeout=20)
@@ -190,6 +195,34 @@ class Program(unittest.TestCase):
                 np.testing.assert_array_equal(result.heatmap.seconds[side], run.heatmap.seconds[side])
                 np.testing.assert_array_equal(result.dots[side], run.dots[side])
             np.testing.assert_array_equal(result.court_color, run.court_color)
+
+    def test_pause_adds_no_time_and_skips_nothing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.write_clip(folder, frames=10, rate=5)
+            player = pipeline.Player(path, self.analyzer)
+            player.start()
+            while player.latest is None:
+                time.sleep(0.01)
+            player.pause()
+            time.sleep(0.4)                         # the frame that was being processed is ready now
+            held = player.latest
+            time.sleep(1.0)
+            self.assertIs(player.latest, held)
+            self.assertFalse(player.finished)
+            player.resume()
+            player.join(timeout=20)
+            self.assertEqual(len(self.analyzer.moments), 10)
+            self.assertAlmostEqual(player.latest.heatmap.seconds["near"].sum(), 1.8, delta=0.01)
+
+    def test_stop_while_paused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.write_clip(folder, frames=10, rate=5)
+            player = pipeline.Player(path, self.analyzer)
+            player.pause()
+            player.start()
+            time.sleep(0.5)
+            player.stop()
+            self.assertFalse(player.is_alive())
 
     def test_not_a_video(self):
         player = pipeline.Player(__file__, self.analyzer)
@@ -218,27 +251,28 @@ class Picture(unittest.TestCase):
                                {"near": (3, 10)}, {"near": (900, 800)})
         for self.screen.result in (None, full):
             for self.screen.view in heatmap.VIEWS:
-                for width, height in [(1250, 545), (700, 900), (2561, 1333), (80, 60)]:
+                for width, height in [(1250, 571), (700, 900), (2561, 1333), (80, 60)]:
                     self.assertEqual(self.screen.draw(width, height).shape, (height, width, 3))
                     for x0, y0, x1, y1 in self.screen.moving():
                         self.assertTrue(0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height)
 
     def test_everything_grows_with_the_window(self):
-        self.screen.draw(1250, 545)
+        self.screen.draw(1250, 571)
         small = self.screen.areas["views"]
-        self.screen.draw(2500, 1090)
+        self.screen.draw(2500, 1142)
         np.testing.assert_allclose(self.screen.areas["views"], np.multiply(small, 2), atol=2)
 
     def test_buttons(self):
-        self.screen.draw(1250, 545)
+        self.screen.draw(1250, 571)
         self.assertEqual(self.screen.at(*self.middle("browse")), "browse")
         self.assertEqual(self.screen.at(*self.middle("quit")), "quit")
         self.assertNotIn("replay", self.screen.areas)            # grey, so it cannot be pressed
         self.assertIsNone(self.screen.at(0, 0))
+        self.assertNotIn("pause", self.screen.areas)             # nothing plays yet
         for name, items in [("views", list(heatmap.VIEWS)), ("videos", ["a.mp4", "b" * 90 + ".mp4"])]:
             self.assertNotIn((name, items[-1]), self.screen.areas)
             self.screen.open_list, self.screen.videos = name, items
-            self.screen.draw(1250, 545)
+            self.screen.draw(1250, 571)
             for item in items:
                 self.assertEqual(self.screen.at(*self.middle((name, item))), (name, item))
 

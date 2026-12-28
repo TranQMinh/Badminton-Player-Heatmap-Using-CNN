@@ -129,9 +129,19 @@ class Player(threading.Thread):
         self.error = None
         self.finished = False
         self._stop_asked = threading.Event()
+        self._going = threading.Event()        # not set = paused
+        self._going.set()
+
+    def pause(self):
+        """Holds the video after the current frame. Nothing is added to the heatmap until resume()."""
+        self._going.clear()
+
+    def resume(self):
+        self._going.set()
 
     def stop(self):
         self._stop_asked.set()
+        self._going.set()                      # a paused thread must wake up to stop
         if self.is_alive():
             self.join(timeout=5)
 
@@ -170,6 +180,11 @@ class Player(threading.Thread):
                 wait = start + index / rate - time.perf_counter()
                 if wait > 0:
                     self._stop_asked.wait(wait)
+                if not self._going.is_set():
+                    began = time.perf_counter()
+                    self._going.wait()
+                    start += time.perf_counter() - began      # so that the pause does not count as being slow
+                    done.clear()
                 while start + (index + 1) / rate < time.perf_counter() and video.grab():
                     index += 1
                 ok, frame = video.read()
