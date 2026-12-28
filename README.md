@@ -4,6 +4,12 @@ Give it a video of a badminton singles match. It draws a heatmap of where the pl
 
 **[Watch the 2-minute demo](demo.mp4)**, or run it on your own video:
 
+
+
+https://github.com/user-attachments/assets/ba3cc099-b081-4db3-8714-d074d476e2b5
+
+
+
 ## Run it
 
 You need Python 3.10 or newer. The trained models are already in this repo, and the program finds the court by itself. No GPU is needed.
