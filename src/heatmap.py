@@ -23,7 +23,9 @@ COLORS = np.array([(160, 135, 45), (145, 185, 55), (50, 180, 165), (50, 90, 160)
 STOPS = [0, 0.33, 0.66, 1]
 PALETTE = np.stack([np.interp(np.linspace(0, 1, 256), STOPS, COLORS[:, c]) for c in range(3)], axis=1)
 PALETTE = PALETTE.reshape(256, 1, 3).astype(np.uint8)
-LOWEST = 0.06         # below this share of the maximum only the court is shown
+# A spot is shown once it has collected as much as 0.3 seconds of standing still gives after the blur.
+# Not a share of the maximum: the maximum keeps growing, so spots that already showed would vanish again.
+LOWEST = 0.3 / (2 * np.pi * (BLUR / CELL) ** 2)
 
 
 class Heatmap:
@@ -67,9 +69,9 @@ def draw(heatmap=None, view="Our side", scale=48, court_color=None, players=None
             # Pixel (column, row) of the drawing -> cell of the table
             to_table = np.float32([[1 / scale / CELL, 0, (x0 + MARGIN) / CELL - 0.5],
                                    [0, 1 / scale / CELL, (y0 + MARGIN) / CELL - 0.5]])
-            level = cv2.warpAffine(total / total.max(), to_table, (width, height),
-                                   flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
-            shown = (level > LOWEST).astype(np.uint8)
+            seconds = cv2.warpAffine(total, to_table, (width, height), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+            shown = (seconds > LOWEST).astype(np.uint8)
+            level = seconds / total.max()        # the color still depends on the maximum
             cv2.copyTo(cv2.applyColorMap((level * 255).astype(np.uint8), PALETTE), shown, image)
             # A light edge, so that blue areas can be seen on a blue court
             edge, _ = cv2.findContours(shown, cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)

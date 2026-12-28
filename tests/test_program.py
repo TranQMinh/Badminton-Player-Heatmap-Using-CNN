@@ -122,6 +122,16 @@ class Heat(unittest.TestCase):
         empty = heatmap.draw(heatmap.Heatmap(), "Opponent", 40, floor)
         np.testing.assert_array_equal(heatmap.draw(table, "Opponent", 40, floor), empty)
 
+    def test_a_spot_that_showed_never_vanishes(self):
+        table, floor = heatmap.Heatmap(), np.array((90, 140, 80))
+        x, y = heatmap.court_xy((1, 8), "Our side", 40)
+        table.add("near", (1, 8), 0.1)
+        self.assertTrue((heatmap.draw(table, "Our side", 40, floor)[y, x] == floor).all())
+        table.add("near", (1, 8), 0.4)
+        self.assertFalse((heatmap.draw(table, "Our side", 40, floor)[y, x] == floor).all())
+        table.add("near", (4, 12), 600)               # a long time somewhere else
+        self.assertFalse((heatmap.draw(table, "Our side", 40, floor)[y, x] == floor).all())
+
     def test_far_outside_is_ignored(self):
         table = heatmap.Heatmap()
         table.add("near", (50, 50), 1.0)
